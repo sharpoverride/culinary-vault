@@ -1,0 +1,246 @@
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+@if (IsVisible)
+{
+    <div class="fixed inset-0 z-[100] bg-primary flex flex-col select-none"
+         @onkeydown="HandleKeyDown"
+         tabindex="0"
+         @ref="containerRef">
+
+        @* Close Button (top-right) *@
+        <button @onclick="Close"
+                class="absolute top-6 right-6 w-12 h-12 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white/50 touch-manipulation"
+                aria-label="Inchide modul concentrare">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        @* Step Counter (top-left) *@
+        <div class="absolute top-6 left-6 text-white/70 text-lg font-medium">
+            Pasul @(CurrentStep + 1) din @TotalSteps
+        </div>
+
+        @* Main Content Area *@
+        <div class="flex-1 flex items-center justify-center px-8 md:px-16 lg:px-24">
+            <div class="max-w-4xl w-full text-center">
+                @* Step Number *@
+                <div class="w-20 h-20 bg-accent rounded-full flex items-center justify-center mx-auto mb-8 shadow-lg">
+                    <span class="text-white text-3xl font-bold">@(CurrentStep + 1)</span>
+                </div>
+
+                @* Instruction Text *@
+                <p class="text-white text-2xl md:text-3xl lg:text-4xl leading-relaxed font-light"
+                   aria-live="polite">
+                    @CurrentInstructionText
+                </p>
+            </div>
+        </div>
+
+        @* Navigation Controls *@
+        <div class="flex items-center justify-center gap-8 px-8 pb-8">
+            @* Previous Button *@
+            <button @onclick="GoToPrevious"
+                    disabled="@(CurrentStep == 0)"
+                    class="w-16 h-16 flex items-center justify-center bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white/50 touch-manipulation"
+                    aria-label="Pasul anterior">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                </svg>
+            </button>
+
+            @* Progress Dots *@
+            <div class="flex items-center gap-2" role="tablist" aria-label="Progres instructiuni">
+                @for (int i = 0; i < TotalSteps; i++)
+                {
+                    var stepIndex = i;
+                    <button @onclick="@(() => GoToStep(stepIndex))"
+                            class="@GetDotClasses(stepIndex) transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white/50 rounded-full"
+                            role="tab"
+                            aria-selected="@(stepIndex == CurrentStep)"
+                            aria-label="@($"Pasul {stepIndex + 1}")">
+                    </button>
+                }
+            </div>
+
+            @* Next Button *@
+            <button @onclick="GoToNext"
+                    disabled="@(CurrentStep >= TotalSteps - 1)"
+                    class="w-16 h-16 flex items-center justify-center bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed text-white rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-white/50 touch-manipulation"
+                    aria-label="Pasul urmator">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+            </button>
+        </div>
+
+        @* Keyboard Hints (visible on desktop) *@
+        <div class="hidden md:flex justify-center gap-8 pb-6 text-white/40 text-sm">
+            <span>← Pasul anterior</span>
+            <span>→ Pasul urmator</span>
+            <span>ESC Inchide</span>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    [Parameter]
+    public List<Instruction> Instructions { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private int CurrentStep { get; set; } = 0;
+    private int TotalSteps => Instructions.Count;
+    private string CurrentInstructionText => Instructions.Count > 0 && CurrentStep < Instructions.Count
+        ? Instructions.OrderBy(i => i.StepNumber).ElementAt(CurrentStep).Text
+        : string.Empty;
+
+    private ElementReference containerRef;
+    private bool wakeLockActive = false;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsVisible && Instructions.Count > 0)
+        {
+            CurrentStep = 0;
+            await RequestWakeLock();
+            await FocusContainer();
+        }
+        else if (!IsVisible && wakeLockActive)
+        {
+            await ReleaseWakeLock();
+        }
+    }
+
+    private async Task FocusContainer()
+    {
+        await Task.Delay(100); // Allow time for DOM to update
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("eval", "document.querySelector('[tabindex=\"0\"]')?.focus()");
+        }
+        catch
+        {
+            // Ignore focus errors
+        }
+    }
+
+    private async Task RequestWakeLock()
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("eval", @"
+                (async () => {
+                    if ('wakeLock' in navigator) {
+                        try {
+                            window.culinaryVaultWakeLock = await navigator.wakeLock.request('screen');
+                        } catch (err) {
+                            console.log('Wake Lock error:', err);
+                        }
+                    }
+                })()
+            ");
+            wakeLockActive = true;
+        }
+        catch
+        {
+            // Wake Lock API not supported or failed
+        }
+    }
+
+    private async Task ReleaseWakeLock()
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("eval", @"
+                (async () => {
+                    if (window.culinaryVaultWakeLock) {
+                        await window.culinaryVaultWakeLock.release();
+                        window.culinaryVaultWakeLock = null;
+                    }
+                })()
+            ");
+            wakeLockActive = false;
+        }
+        catch
+        {
+            // Ignore release errors
+        }
+    }
+
+    private void GoToPrevious()
+    {
+        if (CurrentStep > 0)
+        {
+            CurrentStep--;
+        }
+    }
+
+    private void GoToNext()
+    {
+        if (CurrentStep < TotalSteps - 1)
+        {
+            CurrentStep++;
+        }
+    }
+
+    private void GoToStep(int step)
+    {
+        if (step >= 0 && step < TotalSteps)
+        {
+            CurrentStep = step;
+        }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowLeft":
+                GoToPrevious();
+                break;
+            case "ArrowRight":
+                GoToNext();
+                break;
+            case "Escape":
+                await Close();
+                break;
+        }
+    }
+
+    private async Task Close()
+    {
+        await ReleaseWakeLock();
+        await IsVisibleChanged.InvokeAsync(false);
+        await OnClose.InvokeAsync();
+    }
+
+    private string GetDotClasses(int stepIndex)
+    {
+        if (stepIndex == CurrentStep)
+        {
+            return "w-4 h-4 bg-accent";
+        }
+        else if (stepIndex < CurrentStep)
+        {
+            return "w-3 h-3 bg-white/60";
+        }
+        else
+        {
+            return "w-3 h-3 bg-white/30";
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await ReleaseWakeLock();
+    }
+}
