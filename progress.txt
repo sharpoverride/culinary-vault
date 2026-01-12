@@ -1,0 +1,413 @@
+# Ralph Progress Log
+Started: 2026-01-12
+Project: Culinary Vault (Cămara Culinară)
+---
+
+## Codebase Patterns
+- Server project is named `CulinaryVault.Server` with namespace `CulinaryVault.Server`
+- Client project is named `CulinaryVault.Client` with namespace `CulinaryVault.Client`
+- Use `CulinaryVault.Server.Components` namespace for server-side Blazor components
+- Hybrid Blazor configured with Auto interactivity (both Server and WebAssembly modes)
+- Solution file is at the root: `CulinaryVault.sln`
+- Models are in `CulinaryVault.Shared.Models` namespace
+- DbContext is in `CulinaryVault.Server.Data` namespace
+- Services go in `CulinaryVault.Server.Services` namespace
+- JSON columns in EF Core need both value converters AND value comparers to avoid warnings
+- Migrations are in `CulinaryVault.Server/Data/Migrations/`
+- SQLite database file is stored in `Data/culinary-vault.db` relative to server root
+- Register services as Scoped for DbContext compatibility
+- Controllers go in `CulinaryVault.Server.Controllers` namespace with `[ApiController]` and `[Route("api/[controller]")]`
+- MapControllers() must be called before MapStaticAssets() in Program.cs
+- Tailwind CSS is integrated via CDN in App.razor with custom config for primary (#2C3E50) and accent (#E74C3C) colors
+- Layout components inject IRecipeService to load dynamic data (e.g., cuisine types)
+- Add `@using CulinaryVault.Server.Services` to _Imports.razor for service access in components
+- Reusable UI components go in `CulinaryVault.Server.Components.Shared` namespace
+
+---
+
+## 2026-01-12 - CV-001
+- What was implemented:
+  - Created .NET 10 solution with 5 projects:
+    - CulinaryVault.Server (Blazor hybrid host)
+    - CulinaryVault.Client (WebAssembly)
+    - CulinaryVault.Shared (class library for models)
+    - CulinaryVault.Tests (xUnit)
+    - CulinaryVault.E2E (Playwright)
+  - Configured hybrid Blazor rendering with Interactive Server and WebAssembly modes
+  - Set up Program.cs for both Server and Client
+  - Added .gitignore with appropriate exclusions
+- Files changed:
+  - Created: CulinaryVault.sln
+  - Created: CulinaryVault.Server/ (full project structure)
+  - Created: CulinaryVault.Client/ (full project structure)
+  - Created: CulinaryVault.Shared/ (class library)
+  - Created: CulinaryVault.Tests/ (xUnit tests)
+  - Created: CulinaryVault.E2E/ (Playwright tests)
+  - Created: .gitignore
+- **Learnings for future iterations:**
+  - When using `dotnet new blazor` with `-int Auto`, it creates both Server and Client projects
+  - The template names projects as `CulinaryVault` and `CulinaryVault.Client` - renamed Server to `CulinaryVault.Server`
+  - Namespace references in _Imports.razor and Program.cs must be updated when renaming projects
+  - Project references between Server, Client, and Shared are critical for build success
+---
+
+## 2026-01-12 - CV-002
+- What was implemented:
+  - Created Recipe, Ingredient, and Instruction models in CulinaryVault.Shared/Models
+  - Created Difficulty enum with Easy, Medium, Hard, Expert values
+  - Set up SQLite with EF Core (Microsoft.EntityFrameworkCore.Sqlite 10.0.1)
+  - Created CulinaryVaultDbContext with JSON column conversion for Ingredients and Instructions
+  - Added value comparers for JSON collections to prevent EF Core warnings
+  - Configured SQLite connection string in appsettings.json
+  - Created InitialCreate migration with Recipes table and indexes
+  - Added automatic migration on startup in Program.cs
+- Files changed:
+  - Created: CulinaryVault.Shared/Models/Recipe.cs
+  - Created: CulinaryVault.Shared/Models/Ingredient.cs
+  - Created: CulinaryVault.Shared/Models/Instruction.cs
+  - Created: CulinaryVault.Shared/Models/Difficulty.cs
+  - Created: CulinaryVault.Server/Data/CulinaryVaultDbContext.cs
+  - Created: CulinaryVault.Server/Data/Migrations/ (InitialCreate migration)
+  - Modified: CulinaryVault.Server/CulinaryVault.Server.csproj (added EF Core packages)
+  - Modified: CulinaryVault.Server/Program.cs (added DbContext registration and migration)
+  - Modified: CulinaryVault.Server/appsettings.json (added connection string)
+  - Deleted: CulinaryVault.Shared/Placeholder.cs
+- **Learnings for future iterations:**
+  - When using JSON columns with EF Core collections, MUST add ValueComparer to avoid warnings
+  - Recipe.Ingredients and Recipe.Instructions are stored as JSON TEXT columns, not separate tables
+  - Models in Shared project can be referenced by both Server (for DB) and Client (for API DTOs)
+  - EF tools version mismatch warning is cosmetic - migration still works
+  - E2E tests require `playwright install` command first - not a code issue
+---
+
+## 2026-01-12 - CV-003
+- What was implemented:
+  - Created IRecipeService interface with all CRUD and query methods
+  - Implemented RecipeService with full implementation:
+    - GetRecipesAsync - returns all recipes ordered by CreatedAt desc
+    - GetRecipeByIdAsync - finds recipe by GUID
+    - CreateRecipeAsync - creates new recipe with timestamps
+    - UpdateRecipeAsync - updates existing recipe fields
+    - DeleteRecipeAsync - removes recipe from database
+    - SearchRecipesAsync - searches Title, Description, CuisineType, and Ingredient names (in-memory filter for JSON columns)
+    - ToggleFavoriteAsync - toggles IsFavorite flag
+    - GetFavoritesAsync - returns recipes where IsFavorite is true
+    - GetCuisineTypesAsync - returns distinct sorted cuisine types
+    - GetRecipesByCuisineAsync - filters recipes by cuisine type
+  - Registered RecipeService as scoped service in DI container
+- Files changed:
+  - Created: CulinaryVault.Server/Services/IRecipeService.cs
+  - Created: CulinaryVault.Server/Services/RecipeService.cs
+  - Modified: CulinaryVault.Server/Program.cs (added service registration)
+- **Learnings for future iterations:**
+  - Services go in `CulinaryVault.Server.Services` namespace
+  - SearchRecipesAsync does in-memory filtering for JSON-stored Ingredients - consider raw SQL or full-text search for large datasets
+  - Register services as Scoped for DbContext compatibility (DbContext is scoped by default)
+---
+
+## 2026-01-12 - CV-004
+- What was implemented:
+  - Created RecipesController with all REST endpoints:
+    - GET /api/recipes - returns all recipes
+    - GET /api/recipes/{id} - returns single recipe by GUID
+    - POST /api/recipes - creates new recipe
+    - PUT /api/recipes/{id} - updates existing recipe
+    - DELETE /api/recipes/{id} - deletes recipe
+    - GET /api/recipes/search?term={term} - searches recipes
+    - POST /api/recipes/{id}/favorite - toggles favorite status
+    - GET /api/recipes/favorites - returns favorited recipes
+    - GET /api/recipes/cuisine-types - returns distinct cuisine types
+    - GET /api/recipes/cuisine/{type} - returns recipes by cuisine type
+  - Created UploadController for image uploads:
+    - POST /api/upload/image - handles image upload with validation
+    - Validates file type (jpg, jpeg, png, gif, webp)
+    - Validates file size (max 10MB)
+    - Saves to wwwroot/uploads with unique GUID filename
+    - Returns URL path to uploaded image
+  - Added Controllers to Program.cs:
+    - Added `builder.Services.AddControllers()`
+    - Added `app.MapControllers()` before static assets
+- Files changed:
+  - Created: CulinaryVault.Server/Controllers/RecipesController.cs
+  - Created: CulinaryVault.Server/Controllers/UploadController.cs
+  - Modified: CulinaryVault.Server/Program.cs (added controller services and routing)
+- **Learnings for future iterations:**
+  - Controllers go in `CulinaryVault.Server.Controllers` namespace
+  - Use `[ApiController]` attribute for automatic model binding and validation
+  - Use `[Route("api/[controller]")]` for conventional routing
+  - AddControllers() must be called in service configuration
+  - MapControllers() should be called before MapStaticAssets() in the request pipeline
+  - IWebHostEnvironment is available via DI for file system operations
+---
+
+## 2026-01-12 - CV-005
+- What was implemented:
+  - Created responsive MainLayout with sidebar and main content area
+  - Added Tailwind CSS via CDN with custom theme config (primary #2C3E50, accent #E74C3C, font-title)
+  - Logo with chef hat SVG icon and "Camara Culinara" title (tabindex=-1 for non-focusable)
+  - Navigation links: Acasa (/), Reteta Noua (/recipes/new), Favorite (/favorites)
+  - Dynamic "Categorii" section loads cuisine types from database via IRecipeService
+  - Active state styling using NavLink with ActiveClass="active"
+  - Responsive design: fixed 256px sidebar on desktop (md:), collapsible hamburger menu on mobile
+  - "Sfatul Bucatarului" tip box in sidebar footer with random cooking tips
+  - Removed old NavMenu.razor and NavMenu.razor.css (navigation now in MainLayout)
+- Files changed:
+  - Modified: CulinaryVault.Server/Components/App.razor (added Tailwind CDN with custom config, changed lang to "ro")
+  - Modified: CulinaryVault.Server/Components/Layout/MainLayout.razor (complete rewrite with new design)
+  - Modified: CulinaryVault.Server/Components/Layout/MainLayout.razor.css (nav link styles)
+  - Modified: CulinaryVault.Server/Components/_Imports.razor (added Services namespace)
+  - Deleted: CulinaryVault.Server/Components/Layout/NavMenu.razor
+  - Deleted: CulinaryVault.Server/Components/Layout/NavMenu.razor.css
+- **Learnings for future iterations:**
+  - Tailwind CDN works well for rapid development, can migrate to build-time compilation later
+  - NavLink component with ActiveClass="active" handles route-based active state styling
+  - Use `md:` breakpoint for desktop/mobile responsive transitions
+  - Sidebar with `md:fixed md:w-64` and main content with `md:ml-64` creates fixed sidebar layout
+  - Random tips can be initialized in OnInitializedAsync using Random.Next()
+  - Use `tabindex="-1"` to make decorative links non-focusable for accessibility
+---
+
+## 2026-01-12 - CV-006
+- What was implemented:
+  - Created RecipeCard.razor reusable component for recipe grid displays
+  - Recipe image display with fallback chef hat icon when no image URL
+  - Title with line-clamp-1 and description with line-clamp-2 truncation
+  - Cuisine type badge as top-left overlay on image
+  - Total time (prep + cook) displayed with clock icon
+  - Servings count shown with people icon
+  - Favorite heart button that toggles IsFavorite via EventCallback
+  - "Vezi Reteta" hover overlay with eye icon and smooth transition
+  - Touch-optimized: 44x44px heart button, touch-manipulation CSS
+  - Added Shared components namespace to _Imports.razor
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Shared/RecipeCard.razor
+  - Modified: CulinaryVault.Server/Components/_Imports.razor (added Shared and Models namespaces)
+- **Learnings for future iterations:**
+  - Reusable components go in `CulinaryVault.Server.Components.Shared` namespace
+  - Use EventCallback<T> for parent-child communication (e.g., OnFavoriteToggled)
+  - line-clamp-1 and line-clamp-2 require Tailwind's @tailwindcss/line-clamp plugin or modern browsers
+  - Touch targets should be minimum 44x44px for accessibility
+  - Use `touch-manipulation` CSS class to optimize for touch devices
+  - @onclick:stopPropagation prevents click bubbling to parent links
+---
+
+## 2026-01-12 - CV-007
+- What was implemented:
+  - Created Home.razor page at route / with full recipe listing functionality
+  - Masonry grid layout using CSS columns (columns-1 sm:columns-2 lg:columns-3 xl:columns-4)
+  - Search input with 300ms debounce using System.Timers.Timer
+  - Search queries recipes via IRecipeService.SearchRecipesAsync (Title, Description, CuisineType, Ingredient names)
+  - Empty state with "Începe să creezi rețete delicioase" message and CTA to add first recipe
+  - Separate empty state for search with no results
+  - Loading state with spinner animation
+  - Favorite toggle integration with RecipeCard component
+  - All UI text in Romanian
+  - IDisposable implementation for proper timer cleanup
+- Files changed:
+  - Modified: CulinaryVault.Server/Components/Pages/Home.razor (complete rewrite)
+- **Learnings for future iterations:**
+  - Use CSS columns (columns-1/2/3/4) with break-inside-avoid for masonry layout - works well with Tailwind
+  - @bind:after callback is useful for debounce pattern in Blazor
+  - System.Timers.Timer with InvokeAsync for thread-safe UI updates from timer callback
+  - Always implement IDisposable when using timers to prevent memory leaks
+  - @rendermode InteractiveServer required for interactive features like search and favorites
+---
+
+## 2026-01-12 - CV-008
+- What was implemented:
+  - Created RecipeDetail.razor page at route /recipes/{id:guid}
+  - Hero image section with gradient overlay and parallax-style effect
+  - Cuisine type badge displayed in hero overlay
+  - Recipe title displayed prominently in hero section
+  - Metadata cards grid showing: Difficulty, Prep time, Cook time, Servings
+  - Difficulty translations to Romanian (Usor, Mediu, Dificil, Expert)
+  - Favorite toggle button in actions bar
+  - Focus Mode button ("Mod Gatit") placeholder for CV-010
+  - Recipe scaling widget integrated inline with ingredients section (for CV-009)
+  - Ingredient list with bullet points, sorted by Order field
+  - Scaled ingredient amounts based on servings adjustment
+  - Step-by-step instructions with numbered circles
+  - Edit floating action button (bottom-right) with @ontouchend support
+  - Back navigation link
+  - Loading state and 404 empty state handling
+  - All UI text in Romanian
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Pages/RecipeDetail.razor
+- **Learnings for future iterations:**
+  - Use negative margins (-mx-6, -mt-6) to make hero images extend to edge of content area
+  - @ontouchend on links helps with touch device responsiveness
+  - Recipe scaling formula: (currentServings / originalServings) * originalAmount
+  - Use `sticky top-4` for sidebar ingredients section to keep it visible while scrolling instructions
+  - Page components go in `CulinaryVault.Server.Components.Pages` namespace
+  - Use OnParametersSetAsync for pages that need to reload when route params change
+---
+
+## 2026-01-12 - CV-009
+- What was implemented:
+  - Created RecipeScaling.razor reusable component for adjusting servings with ingredient recalculation
+  - Compact widget UI with +/- buttons in a rounded container
+  - Current serving count displayed between buttons with aria-live for accessibility
+  - Minimum 1 serving enforced (- button disabled when at 1)
+  - Two-way binding support with @bind-CurrentServings
+  - CalculateScaledAmount method: (currentServings / originalServings) * originalAmount
+  - FormatScaledAmount method for display formatting (0.## format)
+  - Touch-optimized with 8x8 (w-8 h-8) buttons and touch-manipulation CSS
+  - Integrated component into RecipeDetail.razor replacing inline implementation
+  - Component reference (@ref) allows parent to access scaling methods
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Shared/RecipeScaling.razor
+  - Modified: CulinaryVault.Server/Components/Pages/RecipeDetail.razor (integrated component)
+- **Learnings for future iterations:**
+  - Use EventCallback<T> with {ParameterName}Changed pattern for two-way binding support
+  - @ref allows parent components to call child methods directly (useful for calculations)
+  - Scaling components should expose both the calculation and formatting methods for flexibility
+  - aria-live="polite" announces changes to screen readers for accessibility
+---
+
+## 2026-01-12 - CV-010
+- What was implemented:
+  - Created FocusMode.razor component for hands-free cooking assistance
+  - Full-screen dark background using primary color (bg-primary)
+  - Large text display of current instruction step with step number indicator
+  - Previous/Next navigation buttons with circular styling
+  - Progress indicator dots at bottom showing completed/current/upcoming steps
+  - Close button (top-right) with keyboard shortcut (ESC)
+  - Arrow key navigation support (Left/Right arrows)
+  - Wake Lock API integration via JavaScript interop to keep screen awake
+  - Step counter showing "Pasul X din Y" in top-left
+  - Keyboard hints displayed on desktop (hidden on mobile)
+  - Accessible with aria-label, aria-live, role="tablist" attributes
+  - Touch-optimized with touch-manipulation CSS on buttons
+  - Integrated FocusMode into RecipeDetail.razor with state management
+  - "Mod Gatit" button in RecipeDetail now activates focus mode
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Shared/FocusMode.razor
+  - Modified: CulinaryVault.Server/Components/Pages/RecipeDetail.razor (added FocusMode integration)
+- **Learnings for future iterations:**
+  - Wake Lock API uses `navigator.wakeLock.request('screen')` via JSInterop eval
+  - Store wake lock reference in window object for later release
+  - Use tabindex="0" on containers to enable keyboard event handling
+  - IAsyncDisposable is appropriate for components with async cleanup (wake lock release)
+  - Progress dots can indicate state visually: larger/accent for current, smaller/dimmer for others
+  - Use z-[100] for full-screen overlays to ensure they appear above everything including FABs
+---
+
+## 2026-01-12 - CV-011
+- What was implemented:
+  - Created NewRecipe.razor page at route /recipes/new for creating new recipes
+  - Form structure with EditForm, DataAnnotationsValidator for validation
+  - Basic info section: Title (required), Description textarea, Image upload with preview
+  - Image upload via MultipartFormDataContent to /api/upload/image with file validation
+  - Image preview shows base64 data URL during upload, then actual URL after successful upload
+  - Cuisine type input with autocomplete dropdown from existing cuisine types via IRecipeService
+  - Time and details section: Prep time (minutes), Cook time (minutes), Servings (1-100), Difficulty dropdown
+  - Dynamic ingredient list with add/remove/reorder functionality
+  - Each ingredient has: Amount (decimal), Unit (text), Name (text), Order (auto-managed)
+  - Dynamic instruction list with add/remove/reorder functionality
+  - Each instruction has: StepNumber (auto-managed), Text (textarea)
+  - Form submission creates recipe via IRecipeService.CreateRecipeAsync
+  - Navigates to newly created recipe detail page on success
+  - HttpClient configured in Program.cs with IHttpClientFactory and NavigationManager base URI
+  - All UI text in Romanian
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Pages/NewRecipe.razor
+  - Modified: CulinaryVault.Server/Program.cs (added HttpClient configuration)
+- **Learnings for future iterations:**
+  - Use EditForm with DataAnnotationsValidator for Blazor form validation
+  - InputFile component handles file selection; use OpenReadStream for reading content
+  - MultipartFormDataContent with ByteArrayContent for file uploads via HttpClient
+  - Use @onblur with Task.Delay for dropdown hide to allow click events to fire first
+  - @onmousedown:preventDefault on dropdown items prevents blur from firing before click
+  - Tuple swap syntax `(a, b) = (b, a)` works well for reordering list items in Blazor
+  - HttpClient in server-side Blazor needs IHttpClientFactory and NavigationManager.BaseUri for proper base address
+  - Filter empty items before submission: recipe.Ingredients.Where(i => !string.IsNullOrWhiteSpace(i.Name))
+---
+
+## 2026-01-12 - CV-012
+- What was implemented:
+  - Created EditRecipe.razor page at route /recipes/{id:guid}/edit
+  - Pre-populates all form fields from existing recipe data on load
+  - Loading state with spinner while fetching recipe data
+  - 404 empty state when recipe is not found
+  - Same form structure as NewRecipe.razor: Title, Description, Image upload, Cuisine type with autocomplete
+  - Time and details section: Prep time, Cook time, Servings, Difficulty
+  - Dynamic ingredient list with add/remove/reorder functionality
+  - Dynamic instruction list with add/remove/reorder functionality
+  - Image upload via HttpClient to /api/upload/image endpoint
+  - Update functionality via RecipeService.UpdateRecipeAsync(Guid id, Recipe recipe)
+  - Delete button with confirmation dialog modal
+  - Delete confirmation shows recipe title and warning about irreversible action
+  - Redirects to detail page (/recipes/{id}) after successful save
+  - Redirects to home (/) after successful delete
+  - All UI text in Romanian
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Pages/EditRecipe.razor
+- **Learnings for future iterations:**
+  - UpdateRecipeAsync requires both id and recipe parameters: UpdateRecipeAsync(Guid id, Recipe recipe)
+  - Convert collections to new lists to avoid EF tracking issues: recipe.Ingredients = recipe.Ingredients?.ToList()
+  - Use fixed + z-50 for modal overlays with backdrop
+  - Confirmation dialogs should have clear warning text and show what will be affected (recipe title)
+  - Cancel link on edit page should go back to detail page, not home
+---
+
+## 2026-01-12 - CV-013
+- What was implemented:
+  - Created Favorites.razor page at route /favorites
+  - Page header with "Rețetele Tale Favorite" title and subtitle
+  - Loading state with spinner while fetching favorites
+  - Empty state with heart icon, "Nicio rețetă favorită" message and CTA to explore recipes
+  - Masonry grid layout (columns-1 sm:columns-2 lg:columns-3 xl:columns-4) for favorited recipes
+  - RecipeCard integration with OnFavoriteToggled callback
+  - When unfavoriting, page reloads favorites list to remove the recipe from view
+  - All UI text in Romanian
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Pages/Favorites.razor
+- **Learnings for future iterations:**
+  - Favorites page pattern is very similar to Home.razor but without search functionality
+  - On unfavorite, reload the favorites list to reflect the change immediately
+  - RecipeCard OnFavoriteToggled callback works the same across all pages
+---
+
+## 2026-01-12 - CV-014
+- What was implemented:
+  - Created CuisineCategory.razor page at route /cuisine/{cuisineType}
+  - Page header with cuisine type as title and subtitle
+  - Back navigation link to "Toate Rețetele" (all recipes)
+  - Loading state with spinner while fetching recipes
+  - Empty state with "Nu există rețete în categoria X" message and CTA to explore all recipes
+  - Masonry grid layout (columns-1 sm:columns-2 lg:columns-3 xl:columns-4) for filtered recipes
+  - RecipeCard integration with OnFavoriteToggled callback
+  - Uses OnParametersSetAsync to reload when cuisine type route parameter changes
+  - All UI text in Romanian
+- Files changed:
+  - Created: CulinaryVault.Server/Components/Pages/CuisineCategory.razor
+- **Learnings for future iterations:**
+  - CuisineCategory page follows same pattern as Favorites.razor
+  - Use OnParametersSetAsync (not OnInitializedAsync) for pages that need to reload when route params change
+  - RecipeService.GetRecipesByCuisineAsync(cuisineType) handles the filtering
+---
+
+## 2026-01-12 - CV-015
+- What was implemented:
+  - Verified all Tailwind CSS design system requirements are already implemented
+  - Tailwind CSS via CDN configured in App.razor with tailwind.config
+  - Primary color #2C3E50 and accent #E74C3C defined in theme extend
+  - font-title class defined with Georgia, serif - used throughout all headings
+  - Button styling with rounded-xl and shadow hover:shadow-lg verified across components
+  - Card styling with bg-white, border, shadow-sm, rounded-2xl verified (RecipeCard, form sections)
+  - Input styling with border-gray-200, rounded-xl, focus:ring-2 focus:ring-accent verified
+  - Mobile-first responsive design with md: breakpoints verified (MainLayout sidebar, grids)
+  - Masonry grid with columns-1 sm:columns-2 lg:columns-3 xl:columns-4 verified (Home, Favorites, CuisineCategory)
+- Files verified (no changes needed - design system already complete):
+  - CulinaryVault.Server/Components/App.razor (Tailwind CDN and config)
+  - CulinaryVault.Server/Components/Layout/MainLayout.razor (responsive layout)
+  - CulinaryVault.Server/Components/Shared/RecipeCard.razor (card styling)
+  - CulinaryVault.Server/Components/Pages/Home.razor (masonry grid, inputs)
+  - CulinaryVault.Server/Components/Pages/NewRecipe.razor (buttons, inputs, cards)
+  - CulinaryVault.Server/Components/Pages/RecipeDetail.razor (full design system)
+- **Learnings for future iterations:**
+  - Design system was fully implemented incrementally across CV-005 through CV-014
+  - Tailwind CDN with custom config is effective for rapid development
+  - All components follow consistent design patterns: rounded-xl buttons, rounded-2xl cards
+  - The design system verification confirms consistency across all pages
+---

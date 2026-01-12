@@ -1,0 +1,328 @@
+{
+  "projectName": "Culinary Vault",
+  "description": "Recipe management web application (Cămara Culinară) - A Romanian-language recipe management app built with .NET 10 Blazor hybrid",
+  "branchName": "ralph/culinary-vault",
+  "techStack": {
+    "framework": ".NET 10",
+    "frontend": "Blazor (Server + WebAssembly hybrid)",
+    "database": "SQLite with Entity Framework Core",
+    "styling": "Tailwind CSS",
+    "deployment": "Docker with Tailscale"
+  },
+  "userStories": [
+    {
+      "id": "CV-001",
+      "title": "Project Setup and Solution Structure",
+      "description": "Create the .NET 10 solution with all required projects: CulinaryVault (Server), CulinaryVault.Client (WASM), CulinaryVault.Shared (models), CulinaryVault.Tests (xUnit), CulinaryVault.E2E (Playwright). Configure hybrid Blazor rendering.",
+      "acceptanceCriteria": [
+        "Solution builds successfully with dotnet build",
+        "All 5 projects are created and referenced correctly",
+        "Hybrid Blazor is configured with Interactive Server and WebAssembly modes",
+        "Basic Program.cs configured for both Server and Client"
+      ],
+      "priority": 1,
+      "passes": true
+    },
+    {
+      "id": "CV-002",
+      "title": "Data Models and Entity Framework Setup",
+      "description": "Create Recipe, Ingredient, and Instruction models in CulinaryVault.Shared. Set up SQLite with EF Core including JSON column storage for Ingredients and Instructions lists.",
+      "acceptanceCriteria": [
+        "Recipe model has all required properties (Id, Title, Description, ImageUrl, PrepTime, CookTime, Servings, Difficulty enum, CuisineType, IsFavorite, Ingredients list, Instructions list)",
+        "Ingredient model has Id, Name, Amount, Unit, Order properties",
+        "Instruction model has Id, StepNumber, Text properties",
+        "Difficulty enum defined with Easy, Medium, Hard, Expert values",
+        "DbContext configured with JSON column conversion for Ingredients and Instructions",
+        "SQLite connection string configured",
+        "Initial migration created"
+      ],
+      "priority": 2,
+      "passes": true
+    },
+    {
+      "id": "CV-003",
+      "title": "Recipe Service Implementation",
+      "description": "Implement IRecipeService interface with all CRUD operations, search, favorites, and cuisine type filtering. Register as scoped service.",
+      "acceptanceCriteria": [
+        "IRecipeService interface defined with all methods",
+        "RecipeService implementation with GetRecipesAsync, GetRecipeByIdAsync, CreateRecipeAsync, UpdateRecipeAsync, DeleteRecipeAsync",
+        "SearchRecipesAsync searches Title, Description, CuisineType, and Ingredient names",
+        "ToggleFavoriteAsync and GetFavoritesAsync implemented",
+        "GetCuisineTypesAsync returns distinct sorted cuisine types",
+        "GetRecipesByCuisineAsync filters by cuisine type",
+        "Service registered in DI container"
+      ],
+      "priority": 3,
+      "passes": true
+    },
+    {
+      "id": "CV-004",
+      "title": "REST API Controller",
+      "description": "Create RecipesController with all REST endpoints and UploadController for image uploads.",
+      "acceptanceCriteria": [
+        "GET /api/recipes returns all recipes",
+        "GET /api/recipes/{id} returns single recipe",
+        "POST /api/recipes creates new recipe",
+        "PUT /api/recipes/{id} updates recipe",
+        "DELETE /api/recipes/{id} deletes recipe",
+        "GET /api/recipes/search?term={term} searches recipes",
+        "POST /api/recipes/{id}/favorite toggles favorite",
+        "GET /api/recipes/favorites returns favorites",
+        "GET /api/recipes/cuisine-types returns all types",
+        "GET /api/recipes/cuisine/{type} returns recipes by cuisine",
+        "POST /api/upload/image handles image uploads to /app/wwwroot/uploads"
+      ],
+      "priority": 4,
+      "passes": true
+    },
+    {
+      "id": "CV-005",
+      "title": "Layout and Navigation Sidebar",
+      "description": "Create MainLayout with responsive sidebar navigation including logo, main links (Acasă, Rețetă Nouă, Favorite), dynamic cuisine categories section, and 'Sfatul Bucătarului' tip box.",
+      "acceptanceCriteria": [
+        "MainLayout.razor with sidebar and main content area",
+        "Logo shows 'Cămara Culinară' with chef hat icon, non-focusable (tabindex=-1)",
+        "Navigation links: Acasă (/), Rețetă Nouă (/recipes/new), Favorite (/favorites)",
+        "Dynamic 'Categorii' section loads cuisine types from database",
+        "Active state styling on current route",
+        "Responsive: fixed sidebar on desktop, collapsible on mobile",
+        "Footer tip box 'Sfatul Bucătarului'"
+      ],
+      "priority": 5,
+      "passes": true
+    },
+    {
+      "id": "CV-006",
+      "title": "Recipe Card Component",
+      "description": "Create reusable RecipeCard.razor component for displaying recipe summaries in grid layouts.",
+      "acceptanceCriteria": [
+        "Shows recipe image with fallback icon if no image",
+        "Title and description with line-clamp-2",
+        "Cuisine type badge as top-left overlay",
+        "Total time (prep + cook) displayed",
+        "Servings count shown",
+        "Favorite heart button toggles IsFavorite",
+        "Hover effect reveals 'Vezi Rețeta' overlay",
+        "Touch-optimized with proper hit targets"
+      ],
+      "priority": 6,
+      "passes": true
+    },
+    {
+      "id": "CV-007",
+      "title": "Home Page with Masonry Grid and Search",
+      "description": "Create Home page (/) with masonry grid of recipe cards and real-time search functionality with 300ms debounce.",
+      "acceptanceCriteria": [
+        "Home.razor at route /",
+        "Masonry grid layout with responsive columns",
+        "Search input with 300ms debounce",
+        "Search queries Title, Description, CuisineType, Ingredient names",
+        "Empty state when no recipes: 'Începe să creezi rețete delicioase'",
+        "All UI text in Romanian"
+      ],
+      "priority": 7,
+      "passes": true
+    },
+    {
+      "id": "CV-008",
+      "title": "Recipe Detail Page",
+      "description": "Create recipe detail page (/recipes/{id}) showing full recipe information with hero image, metadata, ingredients, instructions, and action buttons.",
+      "acceptanceCriteria": [
+        "RecipeDetail.razor at route /recipes/{id:guid}",
+        "Hero image with parallax-style header",
+        "Displays: cuisine type, difficulty, times, servings",
+        "Favorite toggle button",
+        "Edit floating action button (bottom-right) with touch support (@ontouchend)",
+        "Ingredient list displayed",
+        "Step-by-step instructions",
+        "Recipe scaling widget",
+        "Focus Mode button"
+      ],
+      "priority": 8,
+      "passes": true
+    },
+    {
+      "id": "CV-009",
+      "title": "Recipe Scaling Component",
+      "description": "Create RecipeScaling.razor widget that allows adjusting servings with automatic ingredient amount recalculation.",
+      "acceptanceCriteria": [
+        "Compact widget with +/- buttons",
+        "Displays current serving count",
+        "Minimum 1 serving enforced",
+        "Real-time ingredient amount calculation",
+        "Scaling formula: (currentServings / originalServings) * originalAmount",
+        "Updates displayed ingredient amounts"
+      ],
+      "priority": 9,
+      "passes": true
+    },
+    {
+      "id": "CV-010",
+      "title": "Focus Mode (Cooking Assistant)",
+      "description": "Create full-screen focus mode for hands-free cooking with large instruction display, navigation, and Wake Lock API integration.",
+      "acceptanceCriteria": [
+        "FocusMode.razor component",
+        "Full-screen dark background (primary color)",
+        "Large text display of current instruction",
+        "Previous/Next navigation buttons",
+        "Progress indicator dots at bottom",
+        "Close button (top-right)",
+        "Wake Lock API keeps screen awake",
+        "Arrow key navigation support"
+      ],
+      "priority": 10,
+      "passes": true
+    },
+    {
+      "id": "CV-011",
+      "title": "Create New Recipe Page",
+      "description": "Create new recipe form (/recipes/new) with all fields, dynamic ingredient/instruction lists, image upload, and cuisine type autocomplete.",
+      "acceptanceCriteria": [
+        "NewRecipe.razor at route /recipes/new",
+        "Form fields: Title (required), Description, Image upload with preview",
+        "Cuisine type with autocomplete suggestions from existing types",
+        "Prep time, Cook time inputs (TimeSpan)",
+        "Servings (1-100), Difficulty dropdown",
+        "Dynamic ingredient list (add/remove): Name, Amount, Unit, Order",
+        "Dynamic instruction list (add/remove): StepNumber, Text",
+        "Image upload to /api/upload/image",
+        "Validation (client + server)",
+        "HttpClient properly registered for both server and client"
+      ],
+      "priority": 11,
+      "passes": true
+    },
+    {
+      "id": "CV-012",
+      "title": "Edit Recipe Page",
+      "description": "Create edit recipe form (/recipes/{id}/edit) pre-populated with existing data, with update and delete functionality.",
+      "acceptanceCriteria": [
+        "EditRecipe.razor at route /recipes/{id:guid}/edit",
+        "Pre-populates all fields from existing recipe",
+        "Same fields as create form",
+        "Update preserves JSON columns correctly",
+        "Delete button with confirmation dialog",
+        "Redirects to detail page after save",
+        "Redirects to home after delete"
+      ],
+      "priority": 12,
+      "passes": true
+    },
+    {
+      "id": "CV-013",
+      "title": "Favorites Page",
+      "description": "Create favorites page (/favorites) showing masonry grid of favorited recipes.",
+      "acceptanceCriteria": [
+        "Favorites.razor at route /favorites",
+        "Masonry grid of recipes where IsFavorite = true",
+        "Empty state: 'Nicio rețetă favorită' with CTA to explore recipes",
+        "Heart toggle works on cards"
+      ],
+      "priority": 13,
+      "passes": true
+    },
+    {
+      "id": "CV-014",
+      "title": "Cuisine Category Page",
+      "description": "Create cuisine category page (/cuisine/{cuisineType}) showing filtered recipes by cuisine type.",
+      "acceptanceCriteria": [
+        "CuisineCategory.razor at route /cuisine/{cuisineType}",
+        "Masonry grid filtered by cuisine type",
+        "Page title shows cuisine type name",
+        "Empty state: 'Nu există rețete în categoria X' with 'Explorează Toate Rețetele' CTA"
+      ],
+      "priority": 14,
+      "passes": true
+    },
+    {
+      "id": "CV-015",
+      "title": "Tailwind CSS Styling and Design System",
+      "description": "Implement complete Tailwind CSS styling with the defined design system: colors, typography, components, and responsive layout.",
+      "acceptanceCriteria": [
+        "Tailwind CSS integrated (CDN or build)",
+        "Primary color #2C3E50, accent #E74C3C",
+        "font-title class for decorative headings",
+        "Buttons: rounded-xl, shadow on hover",
+        "Cards: white bg, border, shadow, rounded-2xl",
+        "Inputs: border gray-200, focus ring accent",
+        "Mobile-first responsive with md: breakpoints",
+        "Masonry grid responsive columns"
+      ],
+      "priority": 15,
+      "passes": true
+    },
+    {
+      "id": "CV-016",
+      "title": "Seed Data",
+      "description": "Implement SeedData.InitializeAsync() to populate database with sample recipes on startup if empty.",
+      "acceptanceCriteria": [
+        "SeedData class with InitializeAsync method",
+        "Creates sample recipes with images if database is empty",
+        "Runs on application startup",
+        "Includes varied recipes with different cuisines, difficulties"
+      ],
+      "priority": 16,
+      "passes": false
+    },
+    {
+      "id": "CV-017",
+      "title": "Docker Configuration",
+      "description": "Create Dockerfile and docker-compose.yml with persistent volumes for database and uploads, Tailscale integration.",
+      "acceptanceCriteria": [
+        "Multi-stage Dockerfile with SDK build and aspnet runtime",
+        "Creates /app/data and /app/wwwroot/uploads directories",
+        "Exposes port 8080",
+        "docker-compose.yml with culinary-vault service on port 5031",
+        "Volumes: culinary_database, culinary_uploads",
+        "Environment variable for connection string",
+        "Tailscale sidecar container configured",
+        "restart: always policy"
+      ],
+      "priority": 17,
+      "passes": false
+    },
+    {
+      "id": "CV-018",
+      "title": "Unit Tests",
+      "description": "Implement unit tests for recipe scaling logic and favorites functionality.",
+      "acceptanceCriteria": [
+        "RecipeScalingTests.cs tests ingredient scaling calculations",
+        "FavoritesTests.cs tests favorite toggle logic",
+        "All tests pass with dotnet test"
+      ],
+      "priority": 18,
+      "passes": false
+    },
+    {
+      "id": "CV-019",
+      "title": "E2E Tests with Playwright",
+      "description": "Implement end-to-end tests for home page rendering and navigation.",
+      "acceptanceCriteria": [
+        "Playwright configured in CulinaryVault.E2E project",
+        "HomePageTests.cs tests home page loads correctly",
+        "Tests navigation between pages",
+        "Tests search functionality"
+      ],
+      "priority": 19,
+      "passes": false
+    },
+    {
+      "id": "CV-020",
+      "title": "Final Polish and Accessibility",
+      "description": "Ensure accessibility compliance, touch optimization, and final UI polish across all pages.",
+      "acceptanceCriteria": [
+        "Semantic HTML throughout",
+        "ARIA labels where needed",
+        "Keyboard navigation works",
+        "Focus indicators visible",
+        "Alt text on images",
+        "Touch targets min 44x44px",
+        "touch-manipulation CSS applied",
+        "All Romanian translations verified",
+        "Empty states have proper messaging"
+      ],
+      "priority": 20,
+      "passes": false
+    }
+  ]
+}
