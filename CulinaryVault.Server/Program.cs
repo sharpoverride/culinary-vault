@@ -23,6 +23,20 @@ builder.Services.AddDbContext<CulinaryVaultDbContext>(options =>
 // Register application services
 builder.Services.AddScoped<IRecipeService, RecipeService>();
 
+// Configure HttpClient for server-side Blazor components
+builder.Services.AddHttpClient();
+builder.Services.AddScoped(sp =>
+{
+    var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
+    var httpClient = httpClientFactory.CreateClient();
+    var navigationManager = sp.GetService<Microsoft.AspNetCore.Components.NavigationManager>();
+    if (navigationManager != null)
+    {
+        httpClient.BaseAddress = new Uri(navigationManager.BaseUri);
+    }
+    return httpClient;
+});
+
 var app = builder.Build();
 
 // Ensure database is created and migrations are applied
