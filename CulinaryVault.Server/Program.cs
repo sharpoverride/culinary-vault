@@ -44,6 +44,9 @@ using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<CulinaryVaultDbContext>();
     dbContext.Database.Migrate();
+
+    // Seed sample data if database is empty
+    await SeedData.InitializeAsync(dbContext);
 }
 
 // Configure the HTTP request pipeline.
