@@ -179,25 +179,10 @@ else
             <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm sticky top-4">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-title text-xl font-semibold text-gray-900">Ingrediente</h2>
-                    @* Recipe Scaling Widget Placeholder *@
-                    <div class="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
-                        <button @onclick="DecreaseServings"
-                                class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent touch-manipulation"
-                                disabled="@(currentServings <= 1)"
-                                aria-label="Reduce portii">
-                            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
-                            </svg>
-                        </button>
-                        <span class="w-8 text-center font-semibold text-gray-900">@currentServings</span>
-                        <button @onclick="IncreaseServings"
-                                class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent touch-manipulation"
-                                aria-label="Creste portii">
-                            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                            </svg>
-                        </button>
-                    </div>
+                    @* Recipe Scaling Widget *@
+                    <RecipeScaling @ref="scalingWidget"
+                                   OriginalServings="originalServings"
+                                   @bind-CurrentServings="currentServings" />
                 </div>
 
                 @if (recipe.Ingredients.Any())
@@ -274,6 +259,7 @@ else
     private bool isLoading = true;
     private int currentServings;
     private int originalServings;
+    private RecipeScaling? scalingWidget;
 
     protected override async Task OnInitializedAsync()
     {
@@ -324,23 +310,16 @@ else
         // For now, this is a placeholder that could show a message or do nothing
     }
 
-    private void IncreaseServings()
-    {
-        currentServings++;
-    }
-
-    private void DecreaseServings()
-    {
-        if (currentServings > 1)
-        {
-            currentServings--;
-        }
-    }
-
     private string FormatScaledAmount(decimal originalAmount)
     {
-        if (originalServings == 0) return originalAmount.ToString("0.##");
+        // Use the RecipeScaling component's method if available, otherwise calculate directly
+        if (scalingWidget != null)
+        {
+            return scalingWidget.FormatScaledAmount(originalAmount);
+        }
 
+        // Fallback calculation
+        if (originalServings == 0) return originalAmount.ToString("0.##");
         var scaledAmount = (currentServings / (decimal)originalServings) * originalAmount;
         return scaledAmount.ToString("0.##");
     }

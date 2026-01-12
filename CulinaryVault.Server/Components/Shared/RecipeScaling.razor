@@ -1,0 +1,78 @@
+@* RecipeScaling.razor - Compact widget for adjusting servings with ingredient amount recalculation *@
+
+<div class="flex items-center gap-2 bg-gray-100 rounded-lg p-1">
+    <button @onclick="DecreaseServings"
+            class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled="@(CurrentServings <= 1)"
+            aria-label="Reduce portii">
+        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+        </svg>
+    </button>
+    <span class="w-8 text-center font-semibold text-gray-900" aria-live="polite">@CurrentServings</span>
+    <button @onclick="IncreaseServings"
+            class="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-accent touch-manipulation"
+            aria-label="Creste portii">
+        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+    </button>
+</div>
+
+@code {
+    /// <summary>
+    /// The original number of servings from the recipe
+    /// </summary>
+    [Parameter]
+    public int OriginalServings { get; set; } = 1;
+
+    /// <summary>
+    /// The current number of servings (for two-way binding)
+    /// </summary>
+    [Parameter]
+    public int CurrentServings { get; set; }
+
+    /// <summary>
+    /// Callback when CurrentServings changes
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> CurrentServingsChanged { get; set; }
+
+    private async Task IncreaseServings()
+    {
+        CurrentServings++;
+        await CurrentServingsChanged.InvokeAsync(CurrentServings);
+    }
+
+    private async Task DecreaseServings()
+    {
+        if (CurrentServings > 1)
+        {
+            CurrentServings--;
+            await CurrentServingsChanged.InvokeAsync(CurrentServings);
+        }
+    }
+
+    /// <summary>
+    /// Calculates the scaled amount for an ingredient based on the current servings.
+    /// Formula: (currentServings / originalServings) * originalAmount
+    /// </summary>
+    /// <param name="originalAmount">The original ingredient amount</param>
+    /// <returns>The scaled amount as a decimal</returns>
+    public decimal CalculateScaledAmount(decimal originalAmount)
+    {
+        if (OriginalServings == 0) return originalAmount;
+        return (CurrentServings / (decimal)OriginalServings) * originalAmount;
+    }
+
+    /// <summary>
+    /// Formats a scaled ingredient amount for display
+    /// </summary>
+    /// <param name="originalAmount">The original ingredient amount</param>
+    /// <returns>A formatted string representation of the scaled amount</returns>
+    public string FormatScaledAmount(decimal originalAmount)
+    {
+        var scaledAmount = CalculateScaledAmount(originalAmount);
+        return scaledAmount.ToString("0.##");
+    }
+}
