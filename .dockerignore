@@ -1,0 +1,48 @@
+# Git
+.git
+.gitignore
+
+# Build results
+**/bin/
+**/obj/
+**/out/
+
+# IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Test results
+**/TestResults/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Documentation
+*.md
+!README.md
+
+# Local development files
+*.local
+appsettings.Development.json
+
+# Database files (will be created in volume)
+*.db
+*.db-shm
+*.db-wal
+
+# Tailscale state (managed by volume)
+tailscale_state/
+
+# Claude temp files
+cUsers*
+
+# Misc
+prd.json
+progress.txt
+prompt.md
+claude.ps1
+.last-branch

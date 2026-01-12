@@ -1,0 +1,62 @@
+# Docker Compose for Culinary Vault (Cămara Culinară)
+# Includes app service with Tailscale sidecar for secure remote access
+
+services:
+  culinary-vault:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: culinary-vault
+    restart: always
+    ports:
+      - "5031:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/culinary-vault.db
+    volumes:
+      - culinary_database:/app/data
+      - culinary_uploads:/app/wwwroot/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    networks:
+      - culinary-network
+    depends_on:
+      - tailscale
+
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: culinary-vault-tailscale
+    hostname: culinary-vault
+    restart: always
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY:-}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+      - TS_SERVE_CONFIG=/config/serve.json
+    volumes:
+      - tailscale_state:/var/lib/tailscale
+      - ./tailscale:/config:ro
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    networks:
+      - culinary-network
+
+volumes:
+  culinary_database:
+    name: culinary_database
+  culinary_uploads:
+    name: culinary_uploads
+  tailscale_state:
+    name: tailscale_state
+
+networks:
+  culinary-network:
+    driver: bridge

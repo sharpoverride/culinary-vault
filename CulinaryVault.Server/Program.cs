@@ -25,6 +25,9 @@ builder.Services.AddScoped<IRecipeService, RecipeService>();
 
 // Configure HttpClient for server-side Blazor components
 builder.Services.AddHttpClient();
+
+// Add health checks
+builder.Services.AddHealthChecks();
 builder.Services.AddScoped(sp =>
 {
     var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
@@ -67,6 +70,9 @@ app.UseAntiforgery();
 
 // Map API controllers
 app.MapControllers();
+
+// Map health check endpoint for Docker health checks
+app.MapHealthChecks("/health");
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()

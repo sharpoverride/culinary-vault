@@ -262,7 +262,7 @@
         "Includes varied recipes with different cuisines, difficulties"
       ],
       "priority": 16,
-      "passes": false
+      "passes": true
     },
     {
       "id": "CV-017",
@@ -279,7 +279,7 @@
         "restart: always policy"
       ],
       "priority": 17,
-      "passes": false
+      "passes": true
     },
     {
       "id": "CV-018",

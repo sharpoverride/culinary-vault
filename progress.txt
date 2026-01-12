@@ -411,3 +411,50 @@ Project: Culinary Vault (Cămara Culinară)
   - All components follow consistent design patterns: rounded-xl buttons, rounded-2xl cards
   - The design system verification confirms consistency across all pages
 ---
+
+## 2026-01-12 - CV-016
+- What was implemented:
+  - Created SeedData class with InitializeAsync method in CulinaryVault.Server.Data namespace
+  - Populates database with 12 sample recipes if database is empty (checked via AnyAsync)
+  - Integrated SeedData into Program.cs, called after database migration
+  - Sample recipes include 7 different cuisines: Romanian, Italian, Mexican, Asian, French, Greek, Indian
+  - Recipes have varied difficulties: Easy, Medium, Hard, Expert
+  - Each recipe includes full ingredient lists with amounts/units and step-by-step instructions
+  - One recipe (Chicken Tikka Masala) is pre-favorited to demonstrate favorites functionality
+- Files changed:
+  - Created: CulinaryVault.Server/Data/SeedData.cs
+  - Modified: CulinaryVault.Server/Program.cs (added SeedData.InitializeAsync call)
+- **Learnings for future iterations:**
+  - SeedData should check AnyAsync before seeding to avoid duplicating data
+  - Seed recipes need complete data: Title, Description, CuisineType, PrepTime, CookTime, Servings, Difficulty, Ingredients, Instructions
+  - Ingredient Order field is important for proper display ordering
+  - Instruction StepNumber is auto-managed and starts from 1
+  - Romanian cuisine names for seed data: Românească, Italiană, Mexicană, Asiatică, Franceză, Grecească, Indiană
+---
+
+## 2026-01-12 - CV-017
+- What was implemented:
+  - Created multi-stage Dockerfile with .NET 10 SDK build stage and aspnet runtime stage
+  - Created docker-compose.yml with culinary-vault service on port 5031
+  - Configured Tailscale sidecar container for secure remote access
+  - Created /app/data and /app/wwwroot/uploads directories in Docker image
+  - Set up named volumes: culinary_database, culinary_uploads, tailscale_state
+  - Added environment variable support for connection string
+  - Added restart: always policy for both services
+  - Added health check endpoint (/health) to the application
+  - Created .dockerignore for optimized builds
+  - Created tailscale/serve.json for Tailscale HTTPS proxy configuration
+- Files changed:
+  - Created: Dockerfile
+  - Created: docker-compose.yml
+  - Created: .dockerignore
+  - Created: tailscale/serve.json
+  - Modified: CulinaryVault.Server/Program.cs (added health checks)
+- **Learnings for future iterations:**
+  - Multi-stage Docker builds: use SDK image for build, aspnet image for runtime
+  - Health checks in ASP.NET Core: AddHealthChecks() and MapHealthChecks("/health")
+  - Docker volumes should be named for easier management
+  - Tailscale sidecar pattern uses TS_SERVE_CONFIG to proxy to internal services
+  - .dockerignore improves build performance by excluding unnecessary files
+  - Connection strings can be overridden via environment variables in Docker
+---
