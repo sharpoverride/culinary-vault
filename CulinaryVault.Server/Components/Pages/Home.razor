@@ -1,7 +1,176 @@
-﻿@page "/"
+@page "/"
+@using CulinaryVault.Shared.Models
+@implements IDisposable
+@inject IRecipeService RecipeService
+@rendermode InteractiveServer
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Cămara Culinară - Acasă</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="space-y-6">
+    @* Page Header with Search *@
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="font-title text-3xl font-bold text-gray-900">Rețetele Tale</h1>
+            <p class="text-gray-600 mt-1">Descoperă și organizează rețetele preferate</p>
+        </div>
 
-Welcome to your new app.
+        @* Search Input with 300ms debounce *@
+        <div class="relative w-full sm:w-80">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+            </div>
+            <input type="text"
+                   @bind="searchTerm"
+                   @bind:event="oninput"
+                   @bind:after="OnSearchInput"
+                   placeholder="Caută rețete..."
+                   class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-shadow"
+                   aria-label="Caută rețete" />
+            @if (!string.IsNullOrEmpty(searchTerm))
+            {
+                <button @onclick="ClearSearch"
+                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                        aria-label="Șterge căutarea">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            }
+        </div>
+    </div>
+
+    @* Loading State *@
+    @if (isLoading)
+    {
+        <div class="flex items-center justify-center py-12">
+            <div class="flex items-center gap-3 text-gray-500">
+                <svg class="animate-spin w-6 h-6" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Se încarcă rețetele...</span>
+            </div>
+        </div>
+    }
+    @* Empty State *@
+    else if (recipes == null || !recipes.Any())
+    {
+        <div class="flex flex-col items-center justify-center py-16 px-4">
+            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                <svg class="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2C13.1 2 14 2.9 14 4C14 4.74 13.6 5.39 13 5.73V7H14C17.87 7 21 10.13 21 14V18H22V20H2V18H3V14C3 10.13 6.13 7 10 7H11V5.73C10.4 5.39 10 4.74 10 4C10 2.9 10.9 2 12 2ZM7 18H17V14C17 12.14 15.86 10.55 14.25 9.88L12 12L9.75 9.88C8.14 10.55 7 12.14 7 14V18Z"/>
+                </svg>
+            </div>
+            @if (!string.IsNullOrEmpty(searchTerm))
+            {
+                <h2 class="font-title text-xl font-semibold text-gray-900 mb-2">Niciun rezultat găsit</h2>
+                <p class="text-gray-600 text-center mb-6">Nu am găsit rețete care să conțină „@searchTerm"</p>
+                <button @onclick="ClearSearch"
+                        class="px-6 py-2.5 bg-accent text-white rounded-xl font-semibold shadow hover:shadow-lg hover:bg-accent/90 transition-all">
+                    Șterge căutarea
+                </button>
+            }
+            else
+            {
+                <h2 class="font-title text-xl font-semibold text-gray-900 mb-2">Începe să creezi rețete delicioase</h2>
+                <p class="text-gray-600 text-center mb-6">Adaugă prima ta rețetă pentru a începe colecția culinară</p>
+                <a href="/recipes/new"
+                   class="px-6 py-2.5 bg-accent text-white rounded-xl font-semibold shadow hover:shadow-lg hover:bg-accent/90 transition-all">
+                    Adaugă Prima Rețetă
+                </a>
+            }
+        </div>
+    }
+    @* Recipe Grid - Masonry Layout *@
+    else
+    {
+        <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 space-y-6">
+            @foreach (var recipe in recipes)
+            {
+                <div class="break-inside-avoid">
+                    <RecipeCard Recipe="recipe" OnFavoriteToggled="HandleFavoriteToggle" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Recipe>? recipes;
+    private string searchTerm = string.Empty;
+    private bool isLoading = true;
+    private System.Timers.Timer? debounceTimer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRecipesAsync();
+    }
+
+    private async Task LoadRecipesAsync()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            if (string.IsNullOrWhiteSpace(searchTerm))
+            {
+                recipes = (await RecipeService.GetRecipesAsync()).ToList();
+            }
+            else
+            {
+                recipes = (await RecipeService.SearchRecipesAsync(searchTerm)).ToList();
+            }
+        }
+        catch
+        {
+            recipes = new List<Recipe>();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void OnSearchInput()
+    {
+        // Cancel previous timer
+        debounceTimer?.Stop();
+        debounceTimer?.Dispose();
+
+        // Create new timer with 300ms debounce
+        debounceTimer = new System.Timers.Timer(300);
+        debounceTimer.Elapsed += async (sender, args) =>
+        {
+            debounceTimer?.Stop();
+            await InvokeAsync(async () =>
+            {
+                await LoadRecipesAsync();
+            });
+        };
+        debounceTimer.AutoReset = false;
+        debounceTimer.Start();
+    }
+
+    private async Task ClearSearch()
+    {
+        searchTerm = string.Empty;
+        debounceTimer?.Stop();
+        debounceTimer?.Dispose();
+        await LoadRecipesAsync();
+    }
+
+    private async Task HandleFavoriteToggle(Guid recipeId)
+    {
+        await RecipeService.ToggleFavoriteAsync(recipeId);
+    }
+
+    public void Dispose()
+    {
+        debounceTimer?.Stop();
+        debounceTimer?.Dispose();
+    }
+}
