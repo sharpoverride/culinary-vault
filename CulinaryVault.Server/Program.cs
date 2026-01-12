@@ -1,6 +1,7 @@
 using CulinaryVault.Client.Pages;
 using CulinaryVault.Server.Components;
 using CulinaryVault.Server.Data;
+using CulinaryVault.Server.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? "Data Source=Data/culinary-vault.db";
 builder.Services.AddDbContext<CulinaryVaultDbContext>(options =>
     options.UseSqlite(connectionString));
+
+// Register application services
+builder.Services.AddScoped<IRecipeService, RecipeService>();
 
 var app = builder.Build();
 
