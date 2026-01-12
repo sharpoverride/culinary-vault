@@ -1,0 +1,96 @@
+@page "/favorites"
+@using CulinaryVault.Shared.Models
+@inject IRecipeService RecipeService
+@rendermode InteractiveServer
+
+<PageTitle>Cămara Culinară - Favorite</PageTitle>
+
+<div class="space-y-6">
+    @* Page Header *@
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="font-title text-3xl font-bold text-gray-900">Rețetele Tale Favorite</h1>
+            <p class="text-gray-600 mt-1">Colecția ta de rețete preferate</p>
+        </div>
+    </div>
+
+    @* Loading State *@
+    @if (isLoading)
+    {
+        <div class="flex items-center justify-center py-12">
+            <div class="flex items-center gap-3 text-gray-500">
+                <svg class="animate-spin w-6 h-6" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Se încarcă rețetele favorite...</span>
+            </div>
+        </div>
+    }
+    @* Empty State *@
+    else if (favorites == null || !favorites.Any())
+    {
+        <div class="flex flex-col items-center justify-center py-16 px-4">
+            <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mb-6">
+                <svg class="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <h2 class="font-title text-xl font-semibold text-gray-900 mb-2">Nicio rețetă favorită</h2>
+            <p class="text-gray-600 text-center mb-6">Apasă pe inimioară pentru a adăuga rețete la favorite</p>
+            <a href="/"
+               class="px-6 py-2.5 bg-accent text-white rounded-xl font-semibold shadow hover:shadow-lg hover:bg-accent/90 transition-all">
+                Explorează Rețetele
+            </a>
+        </div>
+    }
+    @* Recipe Grid - Masonry Layout *@
+    else
+    {
+        <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 space-y-6">
+            @foreach (var recipe in favorites)
+            {
+                <div class="break-inside-avoid">
+                    <RecipeCard Recipe="recipe" OnFavoriteToggled="HandleFavoriteToggle" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<Recipe>? favorites;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadFavoritesAsync();
+    }
+
+    private async Task LoadFavoritesAsync()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            favorites = (await RecipeService.GetFavoritesAsync()).ToList();
+        }
+        catch
+        {
+            favorites = new List<Recipe>();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleFavoriteToggle(Guid recipeId)
+    {
+        await RecipeService.ToggleFavoriteAsync(recipeId);
+        // Reload favorites to reflect the change (recipe will be removed from list when unfavorited)
+        await LoadFavoritesAsync();
+    }
+}
