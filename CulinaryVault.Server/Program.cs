@@ -11,6 +11,9 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
+// Add API controllers
+builder.Services.AddControllers();
+
 // Configure SQLite database
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=Data/culinary-vault.db";
@@ -44,6 +47,9 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseHttpsRedirection();
 
 app.UseAntiforgery();
+
+// Map API controllers
+app.MapControllers();
 
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
