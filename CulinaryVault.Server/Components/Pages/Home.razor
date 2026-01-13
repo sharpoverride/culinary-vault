@@ -6,17 +6,17 @@
 
 <PageTitle>Cămara Culinară - Acasă</PageTitle>
 
-<div class="space-y-6">
-    @* Page Header with Search *@
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div class="space-y-8">
+    @* Page Header with Title and Search *@
+    <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-12">
         <div>
-            <h1 class="font-title text-3xl font-bold text-gray-900">Rețetele Tale</h1>
-            <p class="text-gray-600 mt-1">Descoperă și organizează rețetele preferate</p>
+            <h1 class="font-title text-4xl md:text-6xl font-black text-gray-900 tracking-tight mb-3">Cartea Mea<br/><span class="text-primary">de Bucate</span></h1>
+            <p class="text-gray-500 text-lg md:text-xl max-w-lg">Descoperă și organizează-ți călătoria culinară într-un stil autentic.</p>
         </div>
 
-        @* Search Input with 300ms debounce *@
-        <div class="relative w-full sm:w-80">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        @* Search Input - Pill style with strong shadow *@
+        <div class="relative w-full md:w-80 flex-shrink-0 mt-4">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
@@ -26,12 +26,12 @@
                    @bind:event="oninput"
                    @bind:after="OnSearchInput"
                    placeholder="Caută rețete..."
-                   class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-shadow"
+                   class="w-full pl-11 pr-4 py-4 bg-white border-0 ring-1 ring-gray-100 rounded-2xl shadow-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:shadow-xl transition-all text-base text-gray-800 placeholder-gray-400"
                    aria-label="Caută rețete" />
             @if (!string.IsNullOrEmpty(searchTerm))
             {
                 <button @onclick="ClearSearch"
-                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                        class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-300 hover:text-red-500 transition-colors"
                         aria-label="Șterge căutarea">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -68,7 +68,7 @@
                 <h2 class="font-title text-xl font-semibold text-gray-900 mb-2">Niciun rezultat găsit</h2>
                 <p class="text-gray-600 text-center mb-6">Nu am găsit rețete care să conțină „@searchTerm"</p>
                 <button @onclick="ClearSearch"
-                        class="px-6 py-2.5 bg-accent text-white rounded-xl font-semibold shadow hover:shadow-lg hover:bg-accent/90 transition-all">
+                        class="px-6 py-2.5 bg-accent text-white rounded-full font-semibold shadow hover:shadow-lg hover:bg-accent/90 transition-all">
                     Șterge căutarea
                 </button>
             }
@@ -77,21 +77,19 @@
                 <h2 class="font-title text-xl font-semibold text-gray-900 mb-2">Începe să creezi rețete delicioase</h2>
                 <p class="text-gray-600 text-center mb-6">Adaugă prima ta rețetă pentru a începe colecția culinară</p>
                 <a href="/recipes/new"
-                   class="px-6 py-2.5 bg-accent text-white rounded-xl font-semibold shadow hover:shadow-lg hover:bg-accent/90 transition-all">
+                   class="px-6 py-2.5 bg-accent text-white rounded-full font-semibold shadow hover:shadow-lg hover:bg-accent/90 transition-all">
                     Adaugă Prima Rețetă
                 </a>
             }
         </div>
     }
-    @* Recipe Grid - Masonry Layout *@
+    @* Recipe Grid - 3 columns *@
     else
     {
-        <div class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @foreach (var recipe in recipes)
             {
-                <div class="break-inside-avoid">
-                    <RecipeCard Recipe="recipe" OnFavoriteToggled="HandleFavoriteToggle" />
-                </div>
+                <RecipeCard Recipe="recipe" OnFavoriteToggled="HandleFavoriteToggle" />
             }
         </div>
     }

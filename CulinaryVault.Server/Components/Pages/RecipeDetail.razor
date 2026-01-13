@@ -118,48 +118,48 @@ else
     @* Recipe Metadata Cards *@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         @* Difficulty *@
-        <div class="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
-            <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="bg-white border border-gray-100 rounded-xl p-5 text-center shadow-sm">
+            <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
             </div>
-            <p class="text-xs text-gray-500 mb-1">Dificultate</p>
-            <p class="font-semibold text-gray-900">@GetDifficultyText(recipe.Difficulty)</p>
+            <p class="text-sm text-gray-500 mb-1 font-medium">Dificultate</p>
+            <p class="font-semibold text-gray-900 text-lg">@GetDifficultyText(recipe.Difficulty)</p>
         </div>
 
         @* Prep Time *@
-        <div class="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
-            <div class="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-2">
-                <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="bg-white border border-gray-100 rounded-xl p-5 text-center shadow-sm">
+            <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
             </div>
-            <p class="text-xs text-gray-500 mb-1">Pregătire</p>
-            <p class="font-semibold text-gray-900">@FormatTime(recipe.PrepTime)</p>
+            <p class="text-sm text-gray-500 mb-1 font-medium">Pregătire</p>
+            <p class="font-semibold text-gray-900 text-lg">@FormatTime(recipe.PrepTime)</p>
         </div>
 
         @* Cook Time *@
-        <div class="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
-            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="bg-white border border-gray-100 rounded-xl p-5 text-center shadow-sm">
+            <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/>
                 </svg>
             </div>
-            <p class="text-xs text-gray-500 mb-1">Gătire</p>
-            <p class="font-semibold text-gray-900">@FormatTime(recipe.CookTime)</p>
+            <p class="text-sm text-gray-500 mb-1 font-medium">Gătire</p>
+            <p class="font-semibold text-gray-900 text-lg">@FormatTime(recipe.CookTime)</p>
         </div>
 
         @* Servings *@
-        <div class="bg-white border border-gray-100 rounded-xl p-4 text-center shadow-sm">
-            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div class="bg-white border border-gray-100 rounded-xl p-5 text-center shadow-sm">
+            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                <svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
             </div>
-            <p class="text-xs text-gray-500 mb-1">Porții</p>
-            <p class="font-semibold text-gray-900">@recipe.Servings</p>
+            <p class="text-sm text-gray-500 mb-1 font-medium">Porții</p>
+            <p class="font-semibold text-gray-900 text-lg">@recipe.Servings</p>
         </div>
     </div>
 
@@ -167,8 +167,8 @@ else
     @if (!string.IsNullOrEmpty(recipe.Description))
     {
         <div class="bg-white border border-gray-100 rounded-2xl p-6 mb-8 shadow-sm">
-            <h2 class="font-title text-xl font-semibold text-gray-900 mb-3">Descriere</h2>
-            <p class="text-gray-600 leading-relaxed">@recipe.Description</p>
+            <h2 class="font-title text-2xl font-semibold text-gray-900 mb-4 tracking-tight">Descriere</h2>
+            <p class="text-gray-600 leading-relaxed text-base">@recipe.Description</p>
         </div>
     }
 
@@ -178,7 +178,7 @@ else
         <div class="md:col-span-1">
             <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm sticky top-4">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-title text-xl font-semibold text-gray-900">Ingrediente</h2>
+                    <h2 class="font-title text-2xl font-semibold text-gray-900 tracking-tight">Ingrediente</h2>
                     @* Recipe Scaling Widget *@
                     <RecipeScaling @ref="scalingWidget"
                                    OriginalServings="originalServings"
@@ -190,15 +190,11 @@ else
                     <ul class="space-y-3">
                         @foreach (var ingredient in recipe.Ingredients.OrderBy(i => i.Order))
                         {
-                            <li class="flex items-start gap-3 text-gray-700">
-                                <span class="w-2 h-2 bg-accent rounded-full mt-2 flex-shrink-0"></span>
-                                <span>
-                                    <span class="font-medium">@FormatScaledAmount(ingredient.Amount)</span>
-                                    @if (!string.IsNullOrEmpty(ingredient.Unit))
-                                    {
-                                        <span class="text-gray-500">@ingredient.Unit</span>
-                                    }
-                                    <span>@ingredient.Name</span>
+                            <li class="flex items-start gap-3 text-gray-700 leading-relaxed">
+                                <span class="w-2 h-2 bg-accent rounded-full mt-2.5 flex-shrink-0"></span>
+                                <span class="text-base">
+                                    <span class="font-semibold text-gray-900 tabular-nums">@FormatScaledAmount(ingredient.Amount)</span>@if (!string.IsNullOrEmpty(ingredient.Unit)){<span class="text-gray-500 ml-0.5">@ingredient.Unit</span>}
+                                    <span class="ml-1.5">@ingredient.Name</span>
                                 </span>
                             </li>
                         }
@@ -214,19 +210,19 @@ else
         @* Instructions Section *@
         <div class="md:col-span-2">
             <div class="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm">
-                <h2 class="font-title text-xl font-semibold text-gray-900 mb-6">Instrucțiuni</h2>
+                <h2 class="font-title text-2xl font-semibold text-gray-900 mb-6 tracking-tight">Instrucțiuni</h2>
 
                 @if (recipe.Instructions.Any())
                 {
-                    <ol class="space-y-6">
+                    <ol class="space-y-5">
                         @foreach (var instruction in recipe.Instructions.OrderBy(i => i.StepNumber))
                         {
                             <li class="flex gap-4">
-                                <div class="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold text-sm">
+                                <div class="flex-shrink-0 w-9 h-9 bg-primary text-white rounded-full flex items-center justify-center font-semibold text-sm shadow-sm">
                                     @instruction.StepNumber
                                 </div>
-                                <div class="flex-1 pt-1">
-                                    <p class="text-gray-700 leading-relaxed">@instruction.Text</p>
+                                <div class="flex-1 pt-1.5">
+                                    <p class="text-gray-700 leading-relaxed text-base">@instruction.Text</p>
                                 </div>
                             </li>
                         }

@@ -1,51 +1,39 @@
 @using CulinaryVault.Shared.Models
 
-<div class="group relative bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden transition-all duration-300 hover:shadow-lg touch-manipulation">
-    @* Recipe Image or Fallback *@
-    <a href="@($"recipes/{Recipe.Id}")" class="block aspect-[4/3] relative overflow-hidden">
+<article class="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group h-full flex flex-col border border-gray-100/50">
+    @* Recipe Image with Badge *@
+    <a href="@($"recipes/{Recipe.Id}")" class="block relative aspect-[4/3] overflow-hidden bg-gray-100">
         @if (!string.IsNullOrEmpty(Recipe.ImageUrl))
         {
             <img src="@Recipe.ImageUrl"
                  alt="@Recipe.Title"
-                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                 loading="lazy"
+                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
         }
         else
         {
-            @* Fallback icon when no image *@
-            <div class="w-full h-full bg-gray-100 flex items-center justify-center">
-                <svg class="w-16 h-16 text-gray-300" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            @* Fallback when no image *@
+            <div class="w-full h-full bg-gradient-to-br from-orange-50 to-orange-100 flex items-center justify-center">
+                <svg class="w-20 h-20 text-orange-200" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 2C13.1 2 14 2.9 14 4C14 4.74 13.6 5.39 13 5.73V7H14C17.87 7 21 10.13 21 14V18H22V20H2V18H3V14C3 10.13 6.13 7 10 7H11V5.73C10.4 5.39 10 4.74 10 4C10 2.9 10.9 2 12 2ZM7 18H17V14C17 12.14 15.86 10.55 14.25 9.88L12 12L9.75 9.88C8.14 10.55 7 12.14 7 14V18Z"/>
                 </svg>
             </div>
         }
 
-        @* Cuisine Type Badge - Top Left Overlay *@
+        @* Cuisine Type Badge *@
         @if (!string.IsNullOrEmpty(Recipe.CuisineType))
         {
-            <div class="absolute top-3 left-3">
-                <span class="inline-block px-2.5 py-1 text-xs font-semibold bg-primary text-white rounded-full shadow-sm">
-                    @Recipe.CuisineType
-                </span>
-            </div>
-        }
-
-        @* "Vezi Reteta" Hover Overlay *@
-        <div class="absolute inset-0 bg-primary/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <span class="text-white font-semibold text-lg flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                </svg>
-                Vezi Reteta
+            <span class="absolute top-3 left-3 px-3 py-1 text-xs font-bold bg-white/95 backdrop-blur-sm text-primary rounded-full uppercase tracking-wider shadow-sm">
+                @Recipe.CuisineType
             </span>
-        </div>
+        }
     </a>
 
-    @* Content Section *@
-    <div class="p-4">
+    @* Content *@
+    <div class="p-5 flex flex-col flex-1">
         @* Title *@
-        <a href="@($"recipes/{Recipe.Id}")" class="block">
-            <h3 class="font-title text-lg font-semibold text-gray-900 mb-1 line-clamp-1 group-hover:text-accent transition-colors">
+        <a href="@($"recipes/{Recipe.Id}")" class="block group/title mb-2">
+            <h3 class="font-title font-bold text-gray-900 text-xl leading-tight group-hover/title:text-primary transition-colors">
                 @Recipe.Title
             </h3>
         </a>
@@ -53,52 +41,56 @@
         @* Description *@
         @if (!string.IsNullOrEmpty(Recipe.Description))
         {
-            <p class="text-sm text-gray-600 mb-3 line-clamp-2">
+            <p class="text-gray-500 text-sm leading-relaxed line-clamp-2 mb-4 flex-1">
                 @Recipe.Description
             </p>
         }
+        else
+        {
+            <div class="mb-4 flex-1"></div>
+        }
 
-        @* Metadata Row: Time, Servings, Favorite Button *@
-        <div class="flex items-center justify-between">
-            <div class="flex items-center gap-4 text-sm text-gray-500">
+        @* Bottom Row: Time, Servings, Favorite *@
+        <div class="flex items-center justify-between text-sm pt-4 border-t border-gray-50 mt-auto">
+            <div class="flex items-center gap-4 text-gray-500 font-medium">
                 @* Total Time *@
-                <span class="flex items-center gap-1" title="Timp total">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                <span class="flex items-center gap-1.5" title="Timp total">
+                    <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    @FormatTotalTime(Recipe.PrepTime + Recipe.CookTime)
+                    <span>@FormatTotalTime(Recipe.PrepTime + Recipe.CookTime)</span>
                 </span>
 
                 @* Servings *@
-                <span class="flex items-center gap-1" title="Portii">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                <span class="flex items-center gap-1.5" title="Porții">
+                    <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                     </svg>
-                    @Recipe.Servings
+                    <span>@Recipe.Servings</span>
                 </span>
             </div>
 
-            @* Favorite Heart Button *@
+            @* Favorite Heart *@
             <button @onclick="ToggleFavorite"
                     @onclick:stopPropagation="true"
-                    class="w-11 h-11 flex items-center justify-center rounded-full transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 touch-manipulation"
+                    class="group/btn p-2 -mr-2 rounded-full hover:bg-red-50 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     aria-label="@(Recipe.IsFavorite ? "Șterge din favorite" : "Adaugă la favorite")">
                 @if (Recipe.IsFavorite)
                 {
-                    <svg class="w-6 h-6 text-accent" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <svg class="w-6 h-6 text-red-500 filter drop-shadow-sm transition-transform active:scale-95" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                         <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
                     </svg>
                 }
                 else
                 {
-                    <svg class="w-6 h-6 text-gray-400 hover:text-accent transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    <svg class="w-6 h-6 text-gray-300 group-hover/btn:text-red-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                     </svg>
                 }
             </button>
         </div>
     </div>
-</div>
+</article>
 
 @code {
     [Parameter, EditorRequired]

@@ -1,61 +1,56 @@
-/* Nav link styling */
-::deep .nav-link-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+/* Light theme nav link styling */
+::deep .nav-link-light {
+    display: block;
     padding: 0.75rem 1rem;
     border-radius: 0.75rem;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--text-muted);
     text-decoration: none;
     transition: all 0.2s ease;
     font-size: 0.95rem;
+    font-weight: 500;
+    border: 1px solid transparent;
 }
 
-::deep .nav-link-item:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
+::deep .nav-link-light:hover {
+    background-color: white;
+    color: var(--brand-primary);
+    box-shadow: var(--shadow-sm);
 }
 
-::deep .nav-link-item:focus {
-    outline: 2px solid rgba(255, 255, 255, 0.8);
-    outline-offset: 2px;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
+::deep .nav-link-light:focus {
+    outline: none;
+    border-color: var(--brand-primary-hover);
+    box-shadow: 0 0 0 3px rgba(179, 33, 33, 0.1);
 }
 
-::deep .nav-link-item.active {
-    background-color: rgba(255, 255, 255, 0.2);
+::deep .nav-link-light.active {
+    background-color: var(--brand-primary);
     color: white;
     font-weight: 600;
+    box-shadow: var(--shadow-md);
 }
 
-::deep .nav-link-category {
+/* Category links */
+::deep .nav-link-category-light {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     border-radius: 0.5rem;
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--text-muted);
     text-decoration: none;
     transition: all 0.2s ease;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
 }
 
-::deep .nav-link-category:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
+::deep .nav-link-category-light:hover {
+    color: var(--brand-primary);
+    background-color: rgba(179, 33, 33, 0.05);
 }
 
-::deep .nav-link-category:focus {
-    outline: 2px solid rgba(255, 255, 255, 0.8);
-    outline-offset: 2px;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: white;
-}
-
-::deep .nav-link-category.active {
-    background-color: rgba(255, 255, 255, 0.15);
-    color: white;
+::deep .nav-link-category-light.active {
+    color: var(--brand-primary);
+    background-color: rgba(179, 33, 33, 0.08);
+    font-weight: 600;
 }
 
 /* Blazor error UI */

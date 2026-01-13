@@ -3,22 +3,22 @@
 @inject NavigationManager NavigationManager
 
 @* Skip link for keyboard navigation *@
-<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-accent focus:text-white focus:rounded-xl focus:font-semibold focus:shadow-lg">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-xl focus:font-semibold focus:shadow-lg">
     Sari la conținut
 </a>
 
-<div class="min-h-screen flex flex-col md:flex-row bg-gray-50">
-    @* Sidebar *@
-    <aside class="bg-primary text-white w-full md:w-64 md:min-h-screen md:fixed md:left-0 md:top-0 flex flex-col z-50" role="complementary" aria-label="Navigare principală">
+<div class="min-h-screen flex flex-col md:flex-row">
+    @* Sidebar - Light theme with shadow *@
+    <aside class="bg-white shadow-xl md:shadow-soft w-full md:w-64 md:min-h-screen md:fixed md:left-0 md:top-0 flex flex-col z-50">
         @* Mobile header with hamburger *@
-        <div class="flex items-center justify-between p-4 md:hidden">
+        <div class="flex items-center justify-between p-4 md:hidden border-b border-gray-100">
             <a href="/" tabindex="-1" class="flex items-center gap-2 focus:outline-none">
-                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <svg class="w-8 h-8 text-primary" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2C13.1 2 14 2.9 14 4C14 4.74 13.6 5.39 13 5.73V7H14C17.87 7 21 10.13 21 14V18H22V20H2V18H3V14C3 10.13 6.13 7 10 7H11V5.73C10.4 5.39 10 4.74 10 4C10 2.9 10.9 2 12 2ZM7 18H17V14C17 12.14 15.86 10.55 14.25 9.88L12 12L9.75 9.88C8.14 10.55 7 12.14 7 14V18Z"/>
                 </svg>
-                <span class="font-title text-xl font-semibold">Camara Culinara</span>
+                <span class="font-title text-xl font-bold text-gray-900">Cămara Culinară</span>
             </a>
-            <button @onclick="ToggleMobileMenu" class="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="@(mobileMenuOpen ? "Inchide meniul" : "Deschide meniul")">
+            <button @onclick="ToggleMobileMenu" class="p-2 rounded-lg hover:bg-red-50 transition-colors text-gray-600" aria-label="@(mobileMenuOpen ? "Închide meniul" : "Deschide meniul")">
                 @if (mobileMenuOpen)
                 {
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -35,40 +35,42 @@
         </div>
 
         @* Desktop logo *@
-        <div class="hidden md:flex items-center gap-2 p-4 border-b border-white/10">
-            <a href="/" tabindex="-1" class="flex items-center gap-2 focus:outline-none">
-                <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 2C13.1 2 14 2.9 14 4C14 4.74 13.6 5.39 13 5.73V7H14C17.87 7 21 10.13 21 14V18H22V20H2V18H3V14C3 10.13 6.13 7 10 7H11V5.73C10.4 5.39 10 4.74 10 4C10 2.9 10.9 2 12 2ZM7 18H17V14C17 12.14 15.86 10.55 14.25 9.88L12 12L9.75 9.88C8.14 10.55 7 12.14 7 14V18Z"/>
-                </svg>
-                <span class="font-title text-2xl font-semibold">Camara Culinara</span>
+        <div class="hidden md:flex items-center gap-3 p-6 mb-2">
+            <a href="/" tabindex="-1" class="flex items-center gap-3 focus:outline-none group">
+                <div class="bg-red-50 p-2 rounded-2xl group-hover:bg-red-100 transition-colors">
+                    <svg class="w-8 h-8 text-primary transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2C13.1 2 14 2.9 14 4C14 4.74 13.6 5.39 13 5.73V7H14C17.87 7 21 10.13 21 14V18H22V20H2V18H3V14C3 10.13 6.13 7 10 7H11V5.73C10.4 5.39 10 4.74 10 4C10 2.9 10.9 2 12 2ZM7 18H17V14C17 12.14 15.86 10.55 14.25 9.88L12 12L9.75 9.88C8.14 10.55 7 12.14 7 14V18Z"/>
+                    </svg>
+                </div>
+                <span class="font-title text-2xl font-bold tracking-tight text-gray-900">Cămara<br/><span class="text-primary">Culinară</span></span>
             </a>
         </div>
 
         @* Navigation - collapsible on mobile *@
-        <nav class="@(mobileMenuOpen ? "block" : "hidden") md:block flex-1 overflow-y-auto" aria-label="Meniu principal">
-            <ul class="p-4 space-y-2" role="list">
+        <nav class="@(mobileMenuOpen ? "block" : "hidden") md:block flex-1 overflow-y-auto px-4 pb-4" aria-label="Meniu principal">
+            <ul class="space-y-1 mb-8" role="list">
                 <li>
-                    <NavLink href="" Match="NavLinkMatch.All" class="nav-link-item" ActiveClass="active">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                            <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                        </svg>
-                        Acasa
+                    <NavLink href="" Match="NavLinkMatch.All" class="nav-link-light" ActiveClass="active">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                            Acasă
+                        </span>
                     </NavLink>
                 </li>
                 <li>
-                    <NavLink href="recipes/new" class="nav-link-item" ActiveClass="active">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
-                        </svg>
-                        Reteta Noua
+                    <NavLink href="recipes/new" class="nav-link-light" ActiveClass="active">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            Rețetă Nouă
+                        </span>
                     </NavLink>
                 </li>
                 <li>
-                    <NavLink href="favorites" class="nav-link-item" ActiveClass="active">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/>
-                        </svg>
-                        Favorite
+                    <NavLink href="favorites" class="nav-link-light" ActiveClass="active">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                            Favorite
+                        </span>
                     </NavLink>
                 </li>
             </ul>
@@ -76,16 +78,13 @@
             @* Categories section *@
             @if (cuisineTypes != null && cuisineTypes.Any())
             {
-                <section class="px-4 py-2" aria-labelledby="categories-heading">
-                    <h3 id="categories-heading" class="text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">Categorii</h3>
-                    <ul class="space-y-1" role="list">
+                <section aria-labelledby="categories-heading">
+                    <h3 id="categories-heading" class="px-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">Categorii</h3>
+                    <ul class="space-y-0.5" role="list">
                         @foreach (var cuisineType in cuisineTypes)
                         {
                             <li>
-                                <NavLink href="@($"cuisine/{Uri.EscapeDataString(cuisineType)}")" class="nav-link-category" ActiveClass="active">
-                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                                    </svg>
+                                <NavLink href="@($"cuisine/{Uri.EscapeDataString(cuisineType)}")" class="nav-link-category-light" ActiveClass="active">
                                     @cuisineType
                                 </NavLink>
                             </li>
@@ -96,49 +95,56 @@
         </nav>
 
         @* Chef's tip box - footer of sidebar *@
-        <aside class="@(mobileMenuOpen ? "block" : "hidden") md:block p-4 border-t border-white/10" aria-labelledby="chef-tip-heading">
-            <div class="bg-white/10 rounded-xl p-3" role="note">
+        <aside class="@(mobileMenuOpen ? "block" : "hidden") md:block p-4 mt-auto" aria-labelledby="chef-tip-heading">
+            <div class="bg-orange-50 border border-orange-100 rounded-2xl p-4 shadow-sm" role="note">
                 <div class="flex items-center gap-2 mb-2">
-                    <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
-                    </svg>
-                    <span id="chef-tip-heading" class="font-semibold text-sm">Sfatul Bucătarului</span>
+                    <span class="text-xl">👨‍🍳</span>
+                    <h4 id="chef-tip-heading" class="font-bold text-xs uppercase tracking-wide text-orange-800">Sfatul Bucătarului</h4>
                 </div>
-                <p class="text-xs text-white/80 leading-relaxed">
-                    @currentTip
+                <p class="text-sm text-gray-700 leading-relaxed italic">
+                    "@currentTip"
                 </p>
             </div>
         </aside>
     </aside>
 
     @* Main content area *@
-    <main id="main-content" class="flex-1 md:ml-64" role="main">
-        <div class="min-h-screen p-6 md:p-8">
+    <main id="main-content" class="flex-1 md:ml-64 bg-transparent" role="main">
+        <div class="min-h-screen p-6 md:p-10 max-w-7xl mx-auto">
             @Body
         </div>
     </main>
 </div>
 
-<div id="blazor-error-ui" data-nosnippet class="fixed bottom-0 left-0 right-0 bg-yellow-100 text-yellow-900 px-4 py-3 hidden z-50" role="alert" aria-live="assertive">
-    A apărut o eroare.
-    <a href="." class="text-accent underline">Reîncarcă</a>
-    <button type="button" class="dismiss absolute right-3 top-2 cursor-pointer" aria-label="Închide">&times;</button>
+<div id="blazor-error-ui" data-nosnippet class="fixed bottom-0 left-0 right-0 bg-red-50 text-red-900 px-4 py-3 hidden z-[100] border-t border-red-200" role="alert" aria-live="assertive">
+    <div class="flex items-center justify-between max-w-5xl mx-auto">
+        <span class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            A apărut o eroare neașteptată.
+        </span>
+        <div class="flex items-center gap-4">
+            <a href="." class="text-primary hover:text-red-800 font-medium underline decoration-2 underline-offset-2">Reîncarcă</a>
+            <button type="button" class="dismiss hover:bg-red-100 p-1 rounded-full transition-colors" aria-label="Închide">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+    </div>
 </div>
 
 @code {
     private bool mobileMenuOpen = false;
     private IEnumerable<string>? cuisineTypes;
-    private string currentTip = "Adaugati un strop de sare in apa de fiert paste - le va face mai gustoase!";
+    private string currentTip = "Adaugă o lingurița de zahăr în sosurile de roșii pentru a echilibra aciditatea.";
 
     private static readonly string[] chefTips = new[]
     {
-        "Adaugati un strop de sare in apa de fiert paste - le va face mai gustoase!",
-        "Lasati carnea sa ajunga la temperatura camerei inainte de gatit pentru o rumenire uniforma.",
-        "Folositi un cutit ascutit - este mai sigur decat unul tocit!",
-        "Gustati mancarea pe masura ce gatiti pentru a ajusta condimentele.",
-        "Nu supraincarcati tigaia - ingredientele trebuie sa aiba spatiu pentru a se rumeni.",
-        "Pastrati ierburile proaspete intr-un pahar cu apa in frigider.",
-        "Adaugati putina zeama de lamaie pentru a intensifica aromele."
+        "Adaugă o lingurița de zahăr în sosurile de roșii pentru a echilibra aciditatea.",
+        "Lasă carnea să ajungă la temperatura camerei înainte de gătit pentru o rumenire uniformă.",
+        "Folosește un cuțit ascuțit - este mai sigur decât unul tocit!",
+        "Gustă mâncarea pe măsură ce gătești pentru a ajusta condimentele.",
+        "Nu supraîncărca tigaia - ingredientele trebuie să aibă spațiu pentru a se rumeni.",
+        "Păstrează ierburile proaspete într-un pahar cu apă în frigider.",
+        "Adaugă puțină zeamă de lămâie pentru a intensifica aromele."
     };
 
     protected override async Task OnInitializedAsync()
