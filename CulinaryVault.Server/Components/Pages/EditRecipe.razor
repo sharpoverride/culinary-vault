@@ -235,6 +235,7 @@ else
                                                step="0.1"
                                                min="0"
                                                placeholder="Cant."
+                                               aria-label="@($"Cantitate ingredient {index + 1}")"
                                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent" />
                                     </div>
                                     @* Unit *@
@@ -242,6 +243,7 @@ else
                                         <input type="text"
                                                @bind="ingredient.Unit"
                                                placeholder="Unitate"
+                                               aria-label="@($"Unitate de măsură ingredient {index + 1}")"
                                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent" />
                                     </div>
                                     @* Name *@
@@ -249,6 +251,7 @@ else
                                         <input type="text"
                                                @bind="ingredient.Name"
                                                placeholder="Nume ingredient"
+                                               aria-label="@($"Nume ingredient {index + 1}")"
                                                class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent" />
                                     </div>
                                     @* Move Up/Down *@
@@ -322,6 +325,7 @@ else
                                         <textarea @bind="instruction.Text"
                                                   rows="2"
                                                   placeholder="Descrie pasul..."
+                                                  aria-label="@($"Descriere pas {index + 1}")"
                                                   class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent resize-none"></textarea>
                                     </div>
                                     @* Move Up/Down *@
@@ -418,32 +422,32 @@ else
     @* Delete Confirmation Dialog *@
     @if (showDeleteDialog)
     {
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-dialog-title">
             @* Backdrop *@
-            <div class="fixed inset-0 bg-black/50" @onclick="HideDeleteConfirmation"></div>
+            <div class="fixed inset-0 bg-black/50" @onclick="HideDeleteConfirmation" aria-hidden="true"></div>
 
             @* Dialog *@
             <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6 z-10">
                 <div class="text-center">
-                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center" aria-hidden="true">
                         <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                         </svg>
                     </div>
-                    <h3 class="font-title text-xl font-bold text-gray-900 mb-2">Sterge Reteta</h3>
+                    <h3 id="delete-dialog-title" class="font-title text-xl font-bold text-gray-900 mb-2">Șterge Rețeta</h3>
                     <p class="text-gray-600 mb-6">
-                        Esti sigur ca vrei sa stergi "<strong>@recipe?.Title</strong>"? Aceasta actiune nu poate fi anulata.
+                        Ești sigur că vrei să ștergi „<strong>@recipe?.Title</strong>"? Această acțiune nu poate fi anulată.
                     </p>
                     <div class="flex gap-3 justify-center">
                         <button type="button"
                                 @onclick="HideDeleteConfirmation"
-                                class="px-6 py-2.5 text-gray-700 bg-white border border-gray-200 rounded-xl font-semibold hover:bg-gray-50 transition-colors">
-                            Anuleaza
+                                class="px-6 py-2.5 text-gray-700 bg-white border border-gray-200 rounded-xl font-semibold hover:bg-gray-50 transition-colors focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2">
+                            Anulează
                         </button>
                         <button type="button"
                                 @onclick="HandleDelete"
                                 disabled="@isDeleting"
-                                class="px-6 py-2.5 bg-red-600 text-white rounded-xl font-semibold shadow hover:bg-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                class="px-6 py-2.5 bg-red-600 text-white rounded-xl font-semibold shadow hover:bg-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
                             @if (isDeleting)
                             {
                                 <span class="inline-flex items-center gap-2">
@@ -451,12 +455,12 @@ else
                                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>
-                                    Se sterge...
+                                    Se șterge...
                                 </span>
                             }
                             else
                             {
-                                <span>Da, Sterge</span>
+                                <span>Da, Șterge</span>
                             }
                         </button>
                     </div>

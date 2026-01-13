@@ -16,6 +16,13 @@
     color: white;
 }
 
+::deep .nav-link-item:focus {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
 ::deep .nav-link-item.active {
     background-color: rgba(255, 255, 255, 0.2);
     color: white;
@@ -35,6 +42,13 @@
 }
 
 ::deep .nav-link-category:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+::deep .nav-link-category:focus {
+    outline: 2px solid rgba(255, 255, 255, 0.8);
+    outline-offset: 2px;
     background-color: rgba(255, 255, 255, 0.1);
     color: white;
 }

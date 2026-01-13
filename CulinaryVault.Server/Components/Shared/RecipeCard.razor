@@ -82,7 +82,7 @@
             <button @onclick="ToggleFavorite"
                     @onclick:stopPropagation="true"
                     class="w-11 h-11 flex items-center justify-center rounded-full transition-colors hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 touch-manipulation"
-                    aria-label="@(Recipe.IsFavorite ? "Sterge din favorite" : "Adauga la favorite")">
+                    aria-label="@(Recipe.IsFavorite ? "Șterge din favorite" : "Adaugă la favorite")">
                 @if (Recipe.IsFavorite)
                 {
                     <svg class="w-6 h-6 text-accent" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">

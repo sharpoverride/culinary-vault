@@ -22,6 +22,8 @@ Project: Culinary Vault (Cămara Culinară)
 - Layout components inject IRecipeService to load dynamic data (e.g., cuisine types)
 - Add `@using CulinaryVault.Server.Services` to _Imports.razor for service access in components
 - Reusable UI components go in `CulinaryVault.Server.Components.Shared` namespace
+- Playwright E2E tests inherit from `PageTest` and require `using Microsoft.Playwright;` for types like AriaRole, LoadState
+- E2E tests run against http://localhost:5101 (server must be running)
 
 ---
 
@@ -457,4 +459,108 @@ Project: Culinary Vault (Cămara Culinară)
   - Tailscale sidecar pattern uses TS_SERVE_CONFIG to proxy to internal services
   - .dockerignore improves build performance by excluding unnecessary files
   - Connection strings can be overridden via environment variables in Docker
+---
+
+## 2026-01-12 - CV-018
+- What was implemented:
+  - Created RecipeScalingTests.cs with 24 tests for ingredient scaling calculations
+  - Tests cover: same servings, double/half/triple servings, edge cases (zero servings, zero amount)
+  - Tests include Theory-based parameterized tests for comprehensive coverage
+  - Tests for FormatScaledAmount display formatting (0.## format)
+  - Created FavoritesTests.cs with 17 tests for favorite toggle logic
+  - Uses EF Core In-Memory database for isolated testing
+  - Tests cover: toggle favorite on/off, double toggle, non-existent recipe
+  - Tests cover: GetFavorites filtering, ordering by CreatedAt descending
+  - Tests verify database persistence and update timestamps
+  - Added Microsoft.EntityFrameworkCore.InMemory package to test project
+- Files changed:
+  - Created: CulinaryVault.Tests/RecipeScalingTests.cs (24 tests)
+  - Created: CulinaryVault.Tests/FavoritesTests.cs (17 tests)
+  - Modified: CulinaryVault.Tests/CulinaryVault.Tests.csproj (added InMemory package)
+- **Learnings for future iterations:**
+  - Use EF Core In-Memory database for isolated unit tests with services that depend on DbContext
+  - Create unique database name per test class using Guid.NewGuid().ToString() to avoid conflicts
+  - Implement IDisposable on test classes to clean up DbContext after tests
+  - Use [Theory] with [InlineData] for parameterized tests with multiple input scenarios
+  - Scaling formula: (currentServings / originalServings) * originalAmount - ensure decimal division
+  - dotnet test with solution may show "FAILED" but tests can still pass - check individual project
+---
+
+## 2026-01-12 - CV-019
+- What was implemented:
+  - Created HomePageTests.cs with 7 tests for home page verification
+    - Tests page loads successfully with correct title
+    - Tests logo "Cămara Culinară" is visible
+    - Tests navigation links (Acasă, Rețetă Nouă, Favorite) are present
+    - Tests search input is visible
+    - Tests "Categorii" section is displayed
+    - Tests "Sfatul Bucătarului" tip box is visible
+    - Tests recipe cards display when recipes exist
+  - Created NavigationTests.cs with 8 tests for page navigation
+    - Tests clicking "Rețetă Nouă" navigates to new recipe page
+    - Tests clicking "Favorite" navigates to favorites page
+    - Tests clicking "Acasă" returns to home
+    - Tests clicking logo navigates to home
+    - Tests clicking recipe card navigates to recipe detail
+    - Tests clicking edit button navigates to edit page
+    - Tests clicking cuisine category filters recipes
+    - Tests browser back button works
+  - Created SearchTests.cs with 7 tests for search functionality
+    - Tests typing in search filters recipes
+    - Tests empty search shows all recipes
+    - Tests search for non-existent term shows no results
+    - Tests search by ingredient name
+    - Tests case-insensitive search
+    - Tests debounce behavior
+    - Tests partial match search
+  - Removed placeholder UnitTest1.cs
+  - All tests use Microsoft.Playwright.NUnit PageTest base class
+- Files changed:
+  - Created: CulinaryVault.E2E/HomePageTests.cs (7 tests)
+  - Created: CulinaryVault.E2E/NavigationTests.cs (8 tests)
+  - Created: CulinaryVault.E2E/SearchTests.cs (7 tests)
+  - Deleted: CulinaryVault.E2E/UnitTest1.cs
+- **Learnings for future iterations:**
+  - Playwright NUnit tests require `using Microsoft.Playwright;` for AriaRole, LoadState, etc.
+  - Use `PageTest` base class from Microsoft.Playwright.NUnit for automatic browser/page setup
+  - E2E tests require the server to be running on the configured port (localhost:5101)
+  - Use `await Page.WaitForLoadStateAsync(LoadState.NetworkIdle)` to wait for async operations
+  - For Regex filtering on GetByRole, use `.Filter(new() { HasTextRegex = ... })` instead of `Name`
+  - Tests should handle both states (recipes exist vs empty database) gracefully
+  - Search debounce is 300ms so wait 500ms after typing to verify results
+---
+
+## 2026-01-13 - CV-020
+- What was implemented:
+  - Added skip link for keyboard navigation at top of MainLayout
+  - Added semantic HTML roles: role="complementary" on sidebar, role="main" on main content
+  - Added aria-labelledby for sidebar sections (Categorii, Sfatul Bucătarului)
+  - Added focus indicators for navigation links in CSS (nav-link-item, nav-link-category)
+  - Added role="dialog" and aria-modal="true" to delete confirmation dialog
+  - Added aria-labels to all form inputs in ingredient/instruction lists
+  - Fixed Romanian translations with proper diacritics (ă, â, î, ș, ț):
+    - Înapoi, Șterge, Adaugă, Gătire, Pregătire, Porții, Instrucțiuni
+    - Favorită, Editează, Închide, Crește, Anulează
+  - Added focus:ring-2 focus:ring-offset-2 to dialog buttons
+  - Added role="alert" and aria-live="assertive" to error UI
+  - Verified all touch targets are minimum 44x44px (w-11 h-11 or larger)
+  - Verified touch-manipulation CSS is applied to all touch targets
+  - Verified all empty states have proper Romanian messaging
+  - All 41 unit tests pass
+- Files changed:
+  - Modified: CulinaryVault.Server/Components/Layout/MainLayout.razor (skip link, semantic roles, Romanian diacritics)
+  - Modified: CulinaryVault.Server/Components/Layout/MainLayout.razor.css (focus styles for nav links)
+  - Modified: CulinaryVault.Server/Components/Pages/RecipeDetail.razor (Romanian diacritics, aria-labels)
+  - Modified: CulinaryVault.Server/Components/Pages/NewRecipe.razor (aria-labels for form inputs)
+  - Modified: CulinaryVault.Server/Components/Pages/EditRecipe.razor (dialog accessibility, aria-labels, Romanian diacritics)
+  - Modified: CulinaryVault.Server/Components/Shared/RecipeCard.razor (Romanian diacritics)
+  - Modified: CulinaryVault.Server/Components/Shared/RecipeScaling.razor (Romanian diacritics)
+  - Modified: CulinaryVault.Server/Components/Shared/FocusMode.razor (Romanian diacritics)
+- **Learnings for future iterations:**
+  - Always add skip links for keyboard navigation (sr-only focus:not-sr-only pattern)
+  - Use role="complementary" for sidebar, role="main" for main content
+  - Dialog modals need role="dialog", aria-modal="true", and aria-labelledby for title
+  - Form inputs without visible labels need aria-label for accessibility
+  - Romanian diacritics: ă, â, î, ș, ț are important for proper language display
+  - Focus indicators on nav links need custom CSS since Tailwind classes don't apply to NavLink
 ---

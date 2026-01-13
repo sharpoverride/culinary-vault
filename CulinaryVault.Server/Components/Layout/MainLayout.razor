@@ -2,9 +2,14 @@
 @inject IRecipeService RecipeService
 @inject NavigationManager NavigationManager
 
+@* Skip link for keyboard navigation *@
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-accent focus:text-white focus:rounded-xl focus:font-semibold focus:shadow-lg">
+    Sari la conținut
+</a>
+
 <div class="min-h-screen flex flex-col md:flex-row bg-gray-50">
     @* Sidebar *@
-    <aside class="bg-primary text-white w-full md:w-64 md:min-h-screen md:fixed md:left-0 md:top-0 flex flex-col z-50">
+    <aside class="bg-primary text-white w-full md:w-64 md:min-h-screen md:fixed md:left-0 md:top-0 flex flex-col z-50" role="complementary" aria-label="Navigare principală">
         @* Mobile header with hamburger *@
         <div class="flex items-center justify-between p-4 md:hidden">
             <a href="/" tabindex="-1" class="flex items-center gap-2 focus:outline-none">
@@ -40,8 +45,8 @@
         </div>
 
         @* Navigation - collapsible on mobile *@
-        <nav class="@(mobileMenuOpen ? "block" : "hidden") md:block flex-1 overflow-y-auto">
-            <ul class="p-4 space-y-2">
+        <nav class="@(mobileMenuOpen ? "block" : "hidden") md:block flex-1 overflow-y-auto" aria-label="Meniu principal">
+            <ul class="p-4 space-y-2" role="list">
                 <li>
                     <NavLink href="" Match="NavLinkMatch.All" class="nav-link-item" ActiveClass="active">
                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -71,9 +76,9 @@
             @* Categories section *@
             @if (cuisineTypes != null && cuisineTypes.Any())
             {
-                <div class="px-4 py-2">
-                    <h3 class="text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">Categorii</h3>
-                    <ul class="space-y-1">
+                <section class="px-4 py-2" aria-labelledby="categories-heading">
+                    <h3 id="categories-heading" class="text-xs font-semibold uppercase tracking-wider text-white/60 mb-2">Categorii</h3>
+                    <ul class="space-y-1" role="list">
                         @foreach (var cuisineType in cuisineTypes)
                         {
                             <li>
@@ -86,38 +91,38 @@
                             </li>
                         }
                     </ul>
-                </div>
+                </section>
             }
         </nav>
 
         @* Chef's tip box - footer of sidebar *@
-        <div class="@(mobileMenuOpen ? "block" : "hidden") md:block p-4 border-t border-white/10">
-            <div class="bg-white/10 rounded-xl p-3">
+        <aside class="@(mobileMenuOpen ? "block" : "hidden") md:block p-4 border-t border-white/10" aria-labelledby="chef-tip-heading">
+            <div class="bg-white/10 rounded-xl p-3" role="note">
                 <div class="flex items-center gap-2 mb-2">
                     <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                         <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z"/>
                     </svg>
-                    <span class="font-semibold text-sm">Sfatul Bucatarului</span>
+                    <span id="chef-tip-heading" class="font-semibold text-sm">Sfatul Bucătarului</span>
                 </div>
                 <p class="text-xs text-white/80 leading-relaxed">
                     @currentTip
                 </p>
             </div>
-        </div>
+        </aside>
     </aside>
 
     @* Main content area *@
-    <main class="flex-1 md:ml-64">
-        <article class="min-h-screen">
+    <main id="main-content" class="flex-1 md:ml-64" role="main">
+        <div class="min-h-screen p-6 md:p-8">
             @Body
-        </article>
+        </div>
     </main>
 </div>
 
-<div id="blazor-error-ui" data-nosnippet class="fixed bottom-0 left-0 right-0 bg-yellow-100 text-yellow-900 px-4 py-3 hidden z-50">
-    A aparut o eroare.
-    <a href="." class="text-accent underline">Reincarca</a>
-    <span class="dismiss absolute right-3 top-2 cursor-pointer">&times;</span>
+<div id="blazor-error-ui" data-nosnippet class="fixed bottom-0 left-0 right-0 bg-yellow-100 text-yellow-900 px-4 py-3 hidden z-50" role="alert" aria-live="assertive">
+    A apărut o eroare.
+    <a href="." class="text-accent underline">Reîncarcă</a>
+    <button type="button" class="dismiss absolute right-3 top-2 cursor-pointer" aria-label="Închide">&times;</button>
 </div>
 
 @code {
