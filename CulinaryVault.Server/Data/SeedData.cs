@@ -372,6 +372,150 @@ public static class SeedData
             },
 
             // Indian cuisine
+            
+            // Adapted Recipes - Batch 1 (A-B)
+            new Recipe
+            {
+                Title = "(Quiche) Tarta cu praz",
+                Description = "O tartă delicioasă cu praz, bacon și baby spanac, pregătită după o rețetă inspirată din bucătăria franceză.",
+                CuisineType = "Franceză",
+                ImageUrl = "/uploads/tarta_cu_praz.png",
+                PrepTime = TimeSpan.FromMinutes(50),
+                CookTime = TimeSpan.FromMinutes(35),
+                Servings = 4,
+                Difficulty = Difficulty.Medium,
+                Ingredients = new List<Ingredient>
+                {
+                    new Ingredient { Name = "Unt", Amount = 100, Unit = "g", Order = 1 },
+                    new Ingredient { Name = "Făină", Amount = 200, Unit = "g", Order = 2 },
+                    new Ingredient { Name = "Apă rece", Amount = 6, Unit = "linguri", Order = 3 },
+                    new Ingredient { Name = "Bacon", Amount = 6, Unit = "felii", Order = 4 },
+                    new Ingredient { Name = "Usturoi", Amount = 2, Unit = "căței", Order = 5 },
+                    new Ingredient { Name = "Praz mare", Amount = 1, Unit = "buc", Order = 6 },
+                    new Ingredient { Name = "Cimbru uscat", Amount = 0, Unit = "după gust", Order = 7 },
+                    new Ingredient { Name = "Baby spanac", Amount = 100, Unit = "g", Order = 8 },
+                    new Ingredient { Name = "Brânză Cheddar", Amount = 45, Unit = "g", Order = 9 },
+                    new Ingredient { Name = "Ouă", Amount = 3, Unit = "buc", Order = 10 },
+                    new Ingredient { Name = "Smântână", Amount = 3, Unit = "linguri", Order = 11 }
+                },
+                Instructions = new List<Instruction>
+                {
+                    new Instruction { StepNumber = 1, Text = "Pregătiți aluatul amestecând untul, făina și apa până la omogenizare; dați la frigider 30 min." },
+                    new Instruction { StepNumber = 2, Text = "Întindeți aluatul în formă, înțepați cu furculița și coaceți-l 'orb' timp de 20 min." },
+                    new Instruction { StepNumber = 3, Text = "Căliți baconul, usturoiul și cimbrul, apoi adăugați prazul tăiat și lăsați 20 min sub capac la foc mic." },
+                    new Instruction { StepNumber = 4, Text = "Adăugați spanacul peste praz pentru un minut, apoi opriți focul." },
+                    new Instruction { StepNumber = 5, Text = "Amestecați ouăle cu smântâna și brânza rasă, apoi încorporați compoziția de praz." },
+                    new Instruction { StepNumber = 6, Text = "Turnați amestecul peste aluatul copt și mai dați la cuptor 15 min." }
+                }
+            },
+            new Recipe
+            {
+                Title = "Ardei copți cu smântână",
+                Description = "O mâncare tradițională de ardei copți într-un sos bogat și cremos de smântână, cu aromă intensă de usturoi și mărar.",
+                CuisineType = "Românească",
+                ImageUrl = "/uploads/ardei_copti.png",
+                PrepTime = TimeSpan.FromMinutes(15),
+                CookTime = TimeSpan.FromMinutes(20),
+                Servings = 4,
+                Difficulty = Difficulty.Easy,
+                Ingredients = new List<Ingredient>
+                {
+                    new Ingredient { Name = "Ardei grași sau kapia copți", Amount = 5, Unit = "buc", Order = 1 },
+                    new Ingredient { Name = "Smântână pentru gătit", Amount = 250, Unit = "g", Order = 2 },
+                    new Ingredient { Name = "Ceapă", Amount = 1, Unit = "buc", Order = 3 },
+                    new Ingredient { Name = "Roșii medii", Amount = 4, Unit = "buc", Order = 4 },
+                    new Ingredient { Name = "Usturoi", Amount = 2, Unit = "căței mari", Order = 5 },
+                    new Ingredient { Name = "Mărar tocat", Amount = 0, Unit = "după gust", Order = 6 }
+                },
+                Instructions = new List<Instruction>
+                {
+                    new Instruction { StepNumber = 1, Text = "Căliți ceapa în puțin ulei și apă, apoi adăugați roșiile tăiate și usturoiul zdrobit." },
+                    new Instruction { StepNumber = 2, Text = "Gătiți până când roșiile se transformă într-un sos omogen." },
+                    new Instruction { StepNumber = 3, Text = "Adăugați ardeii copți curățați și tăiați, lăsând pe foc câteva minute." },
+                    new Instruction { StepNumber = 4, Text = "Turnați smântâna, măriți focul până se îngroașă sosul, apoi adăugați mărarul la final." }
+                }
+            },
+            new Recipe
+            {
+                Title = "Aripioare glazurate cu piure de cartofi",
+                Description = "Aripioare de pui fragede cu glazură dulce-acrișoară de miere și roșii, servite lângă un piure fin cu usturoi copt.",
+                CuisineType = "Internațională",
+                ImageUrl = "/uploads/aripioare.png",
+                PrepTime = TimeSpan.FromMinutes(20),
+                CookTime = TimeSpan.FromMinutes(25),
+                Servings = 4,
+                Difficulty = Difficulty.Easy,
+                Ingredients = new List<Ingredient>
+                {
+                    new Ingredient { Name = "Aripioare de pui", Amount = 800, Unit = "g", Order = 1 },
+                    new Ingredient { Name = "Miere", Amount = 2, Unit = "linguri", Order = 2 },
+                    new Ingredient { Name = "Pastă de roșii", Amount = 1, Unit = "ceașcă", Order = 3 },
+                    new Ingredient { Name = "Pudră de usturoi", Amount = 2, Unit = "lingurițe", Order = 4 },
+                    new Ingredient { Name = "Boia", Amount = 2, Unit = "lingurițe", Order = 5 },
+                    new Ingredient { Name = "Zeamă de lămâie", Amount = 3, Unit = "linguri", Order = 6 },
+                    new Ingredient { Name = "Cartofi albi", Amount = 3, Unit = "buc", Order = 7 },
+                    new Ingredient { Name = "Cartof dulce", Amount = 0.5m, Unit = "buc", Order = 8 },
+                    new Ingredient { Name = "Căpățână de usturoi", Amount = 1, Unit = "buc", Order = 9 },
+                    new Ingredient { Name = "Unt", Amount = 20, Unit = "g", Order = 10 }
+                },
+                Instructions = new List<Instruction>
+                {
+                    new Instruction { StepNumber = 1, Text = "Prefierbeți aripioarele 5 minute, apoi amestecați-le cu restul ingredientelor pentru sos." },
+                    new Instruction { StepNumber = 2, Text = "Coaceți aripioarele la 200°C timp de 20-25 minute în tavă sau la AirFryer (Ninja/Bake mode)." },
+                    new Instruction { StepNumber = 3, Text = "Fierbeți cartofii curățați; coaceți usturoiul învelit în folie de aluminiu timp de 20 minute." },
+                    new Instruction { StepNumber = 4, Text = "Zdrobiți cartofii fierți cu untul și usturoiul copt stors din coajă pentru a obține piureul." }
+                }
+            },
+            new Recipe
+            {
+                Title = "Arpacaș cu legume (de post)",
+                Description = "O mâncare simplă și hrănitoare, bazată pe arpacaș hidratat și legume călite, aromată cu mirodenii naturale.",
+                CuisineType = "Românească",
+                ImageUrl = "/uploads/arpacas.png",
+                PrepTime = TimeSpan.FromHours(3),
+                CookTime = TimeSpan.FromMinutes(45),
+                Servings = 3,
+                Difficulty = Difficulty.Easy,
+                Ingredients = new List<Ingredient>
+                {
+                    new Ingredient { Name = "Arpacaș", Amount = 1, Unit = "cană", Order = 1 },
+                    new Ingredient { Name = "Morcov", Amount = 1, Unit = "buc", Order = 2 },
+                    new Ingredient { Name = "Ceapă", Amount = 2, Unit = "buc", Order = 3 },
+                    new Ingredient { Name = "Mirodenii (chimen, busuioc)", Amount = 0, Unit = "după gust", Order = 4 }
+                },
+                Instructions = new List<Instruction>
+                {
+                    new Instruction { StepNumber = 1, Text = "Lăsați arpacașul la hidratat în apă cel puțin 3 ore sau peste noapte." },
+                    new Instruction { StepNumber = 2, Text = "Schimbați apa și fierbeți arpacașul aproximativ 40 de minute." },
+                    new Instruction { StepNumber = 3, Text = "Căliți legumele tăiate, apoi adăugați peste ele arpacașul fiert și condimentele." }
+                }
+            },
+            new Recipe
+            {
+                Title = "Banana Bread cu iaurt",
+                Description = "Un chec umed și aromat cu banane foarte coapte și iaurt gras, perfect pentru micul dejun sau gustare.",
+                CuisineType = "Desert",
+                ImageUrl = "/uploads/banana_bread.png",
+                PrepTime = TimeSpan.FromMinutes(15),
+                CookTime = TimeSpan.FromMinutes(40),
+                Servings = 8,
+                Difficulty = Difficulty.Easy,
+                Ingredients = new List<Ingredient>
+                {
+                    new Ingredient { Name = "Banane foarte coapte", Amount = 3, Unit = "buc", Order = 1 },
+                    new Ingredient { Name = "Unt topit", Amount = 60, Unit = "g", Order = 2 },
+                    new Ingredient { Name = "Ouă", Amount = 3, Unit = "buc", Order = 3 },
+                    new Ingredient { Name = "Iaurt gras (10%)", Amount = 150, Unit = "g", Order = 4 },
+                    new Ingredient { Name = "Făină albă", Amount = 130, Unit = "g", Order = 5 },
+                    new Ingredient { Name = "Praf de copt", Amount = 2, Unit = "lingurițe", Order = 6 }
+                },
+                Instructions = new List<Instruction>
+                {
+                    new Instruction { StepNumber = 1, Text = "Pasați bananele cu o furculiță până devin piure." },
+                    new Instruction { StepNumber = 2, Text = "Mixați ouăle, apoi adăugați pe rând untul, iaurtul, bananele și făina cu praful de copt." },
+                    new Instruction { StepNumber = 3, Text = "Turnați compoziția într-o formă de chec și coaceți la 180°C timp de 40 minute." }
+                }
+            },
             new Recipe
             {
                 Title = "Chicken Tikka Masala",
